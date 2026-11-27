@@ -29,13 +29,14 @@ import {
   type ModelPartDefinition,
 } from './definitions';
 import { changeYUpModelDefinitionToZUp } from './util';
+import { DefaultMaterialDefinition } from './config';
 
 export class ObjLoader {
   private readonly objPath: string;
   private readonly filesystem: IFileSystem;
   private readonly parsedObj: ModelObj;
 
-  private readonly materialCache: Map<number, Promise<MaterialDefinition | undefined>>;
+  private readonly materialCache: Map<number, Promise<MaterialDefinition>>;
 
   private constructor(objPath: string, filesystem: IFileSystem, parsedObj: ModelObj) {
     this.objPath = objPath;
@@ -316,17 +317,17 @@ export class ObjLoader {
     }
   };
 
-  private async getCachedMaterial(materialId: number): Promise<MaterialDefinition | undefined> {
+  private async getCachedMaterial(materialId: number): Promise<MaterialDefinition> {
     const cachedMaterial = this.materialCache.get(materialId);
     if (cachedMaterial) {
       return await cachedMaterial;
     } else {
-      const materialDefinitionPromise = new Promise<MaterialDefinition | undefined>((resolve) => {
+      const materialDefinitionPromise = new Promise<MaterialDefinition>((resolve) => {
         const materialObj = this.parsedObj.materials[materialId];
         if (materialObj !== undefined) {
           void this.parseMaterial(materialObj).then(resolve);
         } else {
-          resolve(undefined);
+          resolve(DefaultMaterialDefinition);
         }
       });
       this.materialCache.set(materialId, materialDefinitionPromise);

@@ -19,7 +19,6 @@ export const MaterialDefaults = {
 
 export class MaterialInstance {
   private static readonly IdPool: IdPool = new IdPool();
-  public static readonly DefaultMaterial = MaterialInstance.fromMaterial(Material.DefaultMaterial);
   public readonly id: number;
 
   public readonly shader: IShader;

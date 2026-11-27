@@ -3,6 +3,7 @@ import { Vector3, Quaternion, Color4 } from '@lopoly/engine/math';
 import { AccessorComponentType, MeshPrimitiveMode, type MaterialDefinition, type MeshPrimitiveDefinition, type ModelPartDefinition } from '@lopoly/engine/loaders/definitions';
 import type { IFileSystem } from '@lopoly/engine/filesystem';
 import { AxisAlignedBoundingBox } from '@lopoly/engine/collision';
+import { DefaultMaterialDefinition } from '@lopoly/engine/loaders/config';
 
 export class DebugGeometry {
   private readonly fileSystem: IFileSystem;
@@ -173,6 +174,7 @@ export class DebugGeometry {
         normalized: false,
         buffer: indicesBuffer,
       },
+      material: DefaultMaterialDefinition,
       ...overrides,
     };
   }
@@ -371,6 +373,7 @@ export class DebugGeometry {
           20, 21, 22, /**/ 22, 23, 20, // Bottom face
         ]),
       },
+      material: DefaultMaterialDefinition,
       ...overrides,
     };
   }

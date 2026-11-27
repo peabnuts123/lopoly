@@ -56,6 +56,8 @@ export interface IDebugDraw {
 }
 
 export class DebugDraw implements IDebugDraw {
+  private static DefaultMaterial = MaterialInstance.fromMaterial(new Material());
+
   private shader: ShaderVariant;
   private vertexPositionAttribute: number;
   private colorUniform: WebGLUniformLocation;
@@ -154,7 +156,7 @@ export class DebugDraw implements IDebugDraw {
       renderLayer: options.overlay ? Infinity : 0,
       isTransparent: false,
       shaderVariant: this.shader,
-      material: MaterialInstance.fromMaterial(Material.DefaultMaterial),
+      material: DebugDraw.DefaultMaterial,
       uniforms: {
         worldMatrix: drawOptions.worldMatrix,
       },

@@ -6,6 +6,7 @@ import { Color3, Color4, Vector2, Vector3 } from '@lopoly/engine/math';
 import { expectVectorArraysToBeEqual } from '@test/util/expect';
 import { AxisAlignedBoundingBox } from '@lopoly/engine/collision/AxisAlignedBoundingBox';
 import { JointIndices, JointWeights, TriangleIndices } from './Geometry';
+import { DefaultMaterialDefinition } from '@lopoly/engine/loaders/config';
 
 /*
   @TODO Test backlog
@@ -150,6 +151,7 @@ describe(MeshPrimitiveGeometry.name, () => {
           normalized: false,
           buffer: new Float32Array(toBuffer(mockVertices, (vertex) => [vertex.x, vertex.y, vertex.z])),
         },
+        material: DefaultMaterialDefinition,
       };
 
       // Test
@@ -1119,6 +1121,7 @@ export function createMockMeshPrimitiveDefinition(overrides: Partial<MeshPrimiti
       normalized: false,
       buffer: new Uint8Array([0, 1, 2]),
     },
+    material: DefaultMaterialDefinition,
     ...overrides,
   };
 }

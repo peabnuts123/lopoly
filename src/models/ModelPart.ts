@@ -130,10 +130,7 @@ export class ModelPart {
       .multiplySelf(this.tmp_draw_worldMatrix);
 
     for (const primitiveCache of this.primitiveCaches) {
-      let material = MaterialInstance.DefaultMaterial;
-      if (primitiveCache.geometry.defaultMaterialDefinition) {
-        material = materialOverrides.getResult(primitiveCache.geometry.defaultMaterialDefinition.name);
-      }
+      const material = materialOverrides.getResult(primitiveCache.geometry.defaultMaterialDefinition.name);
       const primitiveInstance = primitiveCache.getOrCreate(material);
       primitiveInstance.draw(
         drawQueue,

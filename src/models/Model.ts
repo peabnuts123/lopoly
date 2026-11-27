@@ -197,12 +197,10 @@ export class Model {
           // Load all default materials
           if (partDefinition.mesh) {
             for (const meshPrimitiveDefinition of partDefinition.mesh.primitives) {
-              if (meshPrimitiveDefinition.material) {
-                // Only load each material once, keyed by name
-                if (!defaultMaterials.has(meshPrimitiveDefinition.material.name)) {
-                  const material = await Material.fromDefinition(engine, meshPrimitiveDefinition.material);
-                  defaultMaterials.set(meshPrimitiveDefinition.material.name, material);
-                }
+              // Only load each material once, keyed by name
+              if (!defaultMaterials.has(meshPrimitiveDefinition.material.name)) {
+                const material = await Material.fromDefinition(engine, meshPrimitiveDefinition.material);
+                defaultMaterials.set(meshPrimitiveDefinition.material.name, material);
               }
             }
           }

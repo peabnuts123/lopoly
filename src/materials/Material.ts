@@ -18,8 +18,6 @@ export interface MaterialConstructorOptions {
 }
 
 export class Material extends Observable {
-  public static readonly DefaultMaterial = new Material();
-
   private _diffuseColor: Color4 | undefined | Unset;
   private _diffuseTexture: Texture | undefined | Unset;
   private _unlit: boolean | undefined | Unset;
