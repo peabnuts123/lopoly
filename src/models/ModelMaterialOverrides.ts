@@ -120,7 +120,11 @@ export class ModelMaterialOverrides extends Observable {
           const dependencies = this.getAllDependencies();
 
           // Apply dependencies
-          self.replaceWith(defaultMaterial!);
+          if (defaultMaterial !== undefined) {
+            self.replaceWith(defaultMaterial);
+          } else {
+            self.resetToDefaults();
+          }
           for (const dependency of dependencies) {
             const override = dependency.overrides.get(materialName);
             if (override !== undefined) {
@@ -146,6 +150,9 @@ export class ModelMaterialOverrides extends Observable {
     // Default material is at the top, since a ModelMaterialOverrides
     // MUST have a parent, and its parent is either another ModelMaterialOverrides
     // instance or the set of default materials.
+    // @NOTE Default material is not necessarily guaranteed to exist,
+    // since the top level might not have a material with this name
+    // e.g. if the defaults from another model are assigned
     let currentDependency = this.parent;
     while (true) {
       if (currentDependency instanceof ModelMaterialOverrides) {
@@ -178,13 +185,32 @@ export class ModelMaterialOverrides extends Observable {
       }
     }
 
+    // Reverse dependency order so that top level is first
+    dependencies.reverse();
+
     dependencies.push(this);
 
     return dependencies;
   }
 
+  // @NOTE parent can't be cleared … dangling references can't be cleaned up
+  // Might need to use weak references like Computed
   public get parent(): ModelMaterialOverridesParent { return this._parent; }
   public set parent(value: ModelMaterialOverridesParent) {
+    // Validate parent is not a descendant of this node
+    let validationTarget: ModelMaterialOverridesParent | undefined = value;
+    while (validationTarget !== undefined) {
+      if (validationTarget === this) {
+        throw new Error(`Cannot set ${ModelMaterialOverrides.name} parent to a descendent of itself`);
+      }
+
+      if (validationTarget instanceof ModelMaterialOverrides) {
+        validationTarget = validationTarget.parent;
+      } else {
+        validationTarget = undefined;
+      }
+    }
+
     // Stop observing old parent
     if (this.stopObservingParent) {
       this.stopObservingParent();

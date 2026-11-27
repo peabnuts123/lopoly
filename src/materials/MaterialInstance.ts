@@ -51,18 +51,25 @@ export class MaterialInstance {
   }
 
   /**
-   * Replace all material properties on this material instance
-   * with the material properties on {@linkcode material}, including unspecified
-   * or unset properties.
-   * @param material
+   * Reset all properties to material defaults.
    */
-  public replaceWith(material: Material): void {
+  public resetToDefaults(): void {
     this.diffuseColor = MaterialDefaults.diffuseColor;
     this.diffuseTexture = MaterialDefaults.diffuseTexture;
     this.unlit = MaterialDefaults.unlit;
     this.blendingMode = MaterialDefaults.blendingMode;
     this.reflectionCubemap = MaterialDefaults.reflectionCubemap;
     this.reflectionIntensity = MaterialDefaults.reflectionIntensity;
+  }
+
+  /**
+   * Replace all material properties on this material instance
+   * with the material properties on {@linkcode material}, including unspecified
+   * or unset properties.
+   * @param material
+   */
+  public replaceWith(material: Material): void {
+    this.resetToDefaults();
     this.overrideWith(material);
   }
 
