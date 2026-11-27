@@ -6,7 +6,7 @@ import { Material } from "@lopoly/engine/materials/Material";
 
 import { ModelPart } from "./ModelPart";
 import { MeshSkin } from "./MeshSkin";
-import { ModelMaterialOverrides, type MaterialOverrideType } from "./ModelMaterialOverrides";
+import { ModelMaterialOverrides } from "./ModelMaterialOverrides";
 import { ModelGeometry } from "./geometry";
 import { ModelConfig } from "./ModelConfig";
 
@@ -111,8 +111,8 @@ export class Model {
     );
   }
 
-  public setMaterialOverride(materialName: string, material: Material, type: MaterialOverrideType = 'override'): void {
-    this.materialOverrides.setOverride(materialName, material, type);
+  public setMaterialOverride(materialName: string, material: Material): void {
+    this.materialOverrides.setOverride(materialName, material);
   }
 
   public removeMaterialOverride(materialName: string): void {

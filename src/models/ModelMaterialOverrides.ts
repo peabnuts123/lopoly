@@ -3,12 +3,6 @@ import { Observable, type StopObservingFn } from "@lopoly/engine/util/Observable
 import { Material } from "@lopoly/engine/materials/Material";
 import { MaterialInstance } from "@lopoly/engine/materials/MaterialInstance";
 
-export type MaterialOverrideType = 'override' | 'replace';
-export interface MaterialOverride {
-  material: Material;
-  type: MaterialOverrideType;
-}
-
 export type ModelMaterialOverridesParent = Map<string, Material> | ModelMaterialOverrides;
 
 export class ModelMaterialOverrides extends Observable {
@@ -24,7 +18,7 @@ export class ModelMaterialOverrides extends Observable {
   private _parent: ModelMaterialOverridesParent;
 
   /** Overrides in this layer, keyed by material name. */
-  private readonly overrides: Map<string, MaterialOverride>;
+  private readonly overrides: Map<string, Material>;
   /**
    * Computed material instances, keyed by material name.
    * Each material instance is the result of applying all layers
@@ -58,8 +52,8 @@ export class ModelMaterialOverrides extends Observable {
    * @param material Material properties to override.
    * @param type Whether to replace or override material properties.
    */
-  public setOverride(materialName: string, material: Material, type: MaterialOverrideType): void {
-    this.overrides.set(materialName, { material, type });
+  public setOverride(materialName: string, material: Material): void {
+    this.overrides.set(materialName, material);
     this.reconcileComputedMaterialInstanceDependencies(materialName);
     this.notifyOnChange();
   }
@@ -104,7 +98,7 @@ export class ModelMaterialOverrides extends Observable {
     for (const dependency of dependencies) {
       const override = dependency.overrides.get(materialName);
       if (override) {
-        computedMaterialInstance.addDependency(override.material);
+        computedMaterialInstance.addDependency(override);
       }
     }
   }
@@ -130,11 +124,7 @@ export class ModelMaterialOverrides extends Observable {
           for (const dependency of dependencies) {
             const override = dependency.overrides.get(materialName);
             if (override !== undefined) {
-              if (override.type === 'replace') {
-                self.replaceWith(override.material);
-              } else {
-                self.overrideWith(override.material);
-              }
+              self.overrideWith(override);
             }
           }
         },

@@ -6,7 +6,7 @@ import type { Model } from "@lopoly/engine/models";
 import { Animation } from "@lopoly/engine/animation";
 import type { Material } from "@lopoly/engine/materials/Material";
 import { type IWireframeDrawable, type WireframeFaces } from "@lopoly/engine/util/DebugDraw";
-import { ModelMaterialOverrides, type MaterialOverrideType } from "@lopoly/engine/models/ModelMaterialOverrides";
+import { ModelMaterialOverrides } from "@lopoly/engine/models/ModelMaterialOverrides";
 import { ModelNodeGeometry } from "@lopoly/engine/models/geometry";
 
 export class ModelNode extends DrawableSceneNode implements IWireframeDrawable {
@@ -32,8 +32,8 @@ export class ModelNode extends DrawableSceneNode implements IWireframeDrawable {
     });
   }
 
-  public setMaterialOverride(materialName: string, material: Material, type: MaterialOverrideType = 'override'): void {
-    this.materialOverrides.setOverride(materialName, material, type);
+  public setMaterialOverride(materialName: string, material: Material): void {
+    this.materialOverrides.setOverride(materialName, material);
   }
 
   public removeMaterialOverride(materialName: string): void {

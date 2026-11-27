@@ -26,13 +26,12 @@ export class Material extends Observable {
   private _reflectionIntensity: number | undefined | Unset;
 
   /**
-   *
    * @param options Material options. Use `"unset"` to specify a property should be empty.
    * @example
    * ```typescript
    * const redUntextured = new Material({
    *   diffuseColor: Color4.red(), // Override diffuse color.
-   *   diffuseTexture: "unset",    // No texture, even if applying in "override" mode.
+   *   diffuseTexture: "unset",    // No texture.
    * });
    * ```
    */
@@ -56,6 +55,23 @@ export class Material extends Observable {
     this.blendingMode = blendingMode;
     this.reflectionCubemap = reflectionCubemap;
     this.reflectionIntensity = reflectionIntensity;
+  }
+
+  /**
+   * Create a {@link Material} instance with every property set to `"unset"`, except for
+   * those specified in {@link options}.
+   * @param options Material options.
+   */
+  public static unsetWith(options?: MaterialConstructorOptions): Material {
+    return new this({
+      diffuseColor: 'unset',
+      diffuseTexture: 'unset',
+      unlit: 'unset',
+      blendingMode: 'unset',
+      reflectionCubemap: 'unset',
+      reflectionIntensity: 'unset',
+      ...options,
+    });
   }
 
   public static async fromDefinition(engine: IEngine, definition: MaterialDefinition): Promise<Material> {
