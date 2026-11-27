@@ -42,6 +42,22 @@ export class Model {
     this.geometry = new ModelGeometry(allParts, config);
   }
 
+  /**
+   * Get all unique material names used by any part
+   * of this model.
+   */
+  public getAllMaterialNames(): string[] {
+    const allMaterialNames = new Set<string>();
+
+    for (const modelPart of this.allParts) {
+      for (const primitiveCache of modelPart.primitiveCaches) {
+        allMaterialNames.add(primitiveCache.geometry.defaultMaterialDefinition.name);
+      }
+    }
+
+    return [...allMaterialNames.values()];
+  }
+
   public createInstance(): Model {
     const newRootParts: ModelPart[] = [];
     const newParts: ModelPart[] = [];
