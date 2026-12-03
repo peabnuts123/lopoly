@@ -101,13 +101,13 @@ export interface MeshPrimitiveDefinition {
   mode: MeshPrimitiveMode;
   extents: AxisAlignedBoundingBox;
   positionData: VertexPositionAttributeDefinition;
+  material: MaterialDefinition;
   normalData?: VertexNormalAttributeDefinition;
   texCoord0Data?: VertexTextureCoordinateAttributeDefinition;
   color0Data?: VertexColorAttributeDefinition;
   joints0Data?: VertexJointIndicesAttributeDefinition;
   weights0Data?: VertexJointWeightsAttributeDefinition;
   indices?: TriangleIndicesAttributeDefinition,
-  material?: MaterialDefinition;
 }
 
 // Attribute definitions based on GLTF file format.

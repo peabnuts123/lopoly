@@ -1,9 +1,9 @@
-import  { type IReadonlyVector3 } from "@lopoly/engine/math/Vector3";
-import  { Matrix4 } from "@lopoly/engine/math/Matrix4";
-import  { Color3 } from "@lopoly/engine/math/Color3";
-import  type { DrawTask, IEngine } from "@lopoly/engine/Engine";
-import  { DefaultShader, Material, MaterialInstance, ShaderVariant } from "@lopoly/engine/materials";
-import  { AccessorComponentType, MeshPrimitiveMode } from "@lopoly/engine/loaders/definitions";
+import { type IReadonlyVector3 } from "@lopoly/engine/math/Vector3";
+import { Matrix4 } from "@lopoly/engine/math/Matrix4";
+import { Color3 } from "@lopoly/engine/math/Color3";
+import type { DrawTask, IEngine } from "@lopoly/engine/Engine";
+import { DefaultShader, Material, MaterialInstance, ShaderVariant } from "@lopoly/engine/materials";
+import { AccessorComponentType, MeshPrimitiveMode } from "@lopoly/engine/loaders/definitions";
 import { BufferType, BufferUsage } from "./createBuffer";
 
 export const DebugVertexShaderSource = `#version 300 es
@@ -56,6 +56,8 @@ export interface IDebugDraw {
 }
 
 export class DebugDraw implements IDebugDraw {
+  private static DefaultMaterial = MaterialInstance.fromMaterial(new Material());
+
   private shader: ShaderVariant;
   private vertexPositionAttribute: number;
   private colorUniform: WebGLUniformLocation;
@@ -154,7 +156,7 @@ export class DebugDraw implements IDebugDraw {
       renderLayer: options.overlay ? Infinity : 0,
       isTransparent: false,
       shaderVariant: this.shader,
-      material: MaterialInstance.fromMaterial(Material.DefaultMaterial),
+      material: DebugDraw.DefaultMaterial,
       uniforms: {
         worldMatrix: drawOptions.worldMatrix,
       },

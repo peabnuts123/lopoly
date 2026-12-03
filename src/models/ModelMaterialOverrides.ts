@@ -3,12 +3,6 @@ import { Observable, type StopObservingFn } from "@lopoly/engine/util/Observable
 import { Material } from "@lopoly/engine/materials/Material";
 import { MaterialInstance } from "@lopoly/engine/materials/MaterialInstance";
 
-export type MaterialOverrideType = 'override' | 'replace';
-export interface MaterialOverride {
-  material: Material;
-  type: MaterialOverrideType;
-}
-
 export type ModelMaterialOverridesParent = Map<string, Material> | ModelMaterialOverrides;
 
 export class ModelMaterialOverrides extends Observable {
@@ -24,7 +18,7 @@ export class ModelMaterialOverrides extends Observable {
   private _parent: ModelMaterialOverridesParent;
 
   /** Overrides in this layer, keyed by material name. */
-  private readonly overrides: Map<string, MaterialOverride>;
+  private readonly overrides: Map<string, Material>;
   /**
    * Computed material instances, keyed by material name.
    * Each material instance is the result of applying all layers
@@ -56,10 +50,9 @@ export class ModelMaterialOverrides extends Observable {
    * Set a material override.
    * @param materialName Name of the material to override.
    * @param material Material properties to override.
-   * @param type Whether to replace or override material properties.
    */
-  public setOverride(materialName: string, material: Material, type: MaterialOverrideType): void {
-    this.overrides.set(materialName, { material, type });
+  public setOverride(materialName: string, material: Material): void {
+    this.overrides.set(materialName, material);
     this.reconcileComputedMaterialInstanceDependencies(materialName);
     this.notifyOnChange();
   }
@@ -94,11 +87,17 @@ export class ModelMaterialOverrides extends Observable {
   private reconcileComputedMaterialInstanceDependencies(materialName: string): void {
     const computedMaterialInstance = this.getComputedMaterialInstance(materialName);
     computedMaterialInstance.removeAllDependencies();
+
+    const defaultMaterial = this.getDefaultMaterial(materialName);
+    if (defaultMaterial) {
+      computedMaterialInstance.addDependency(defaultMaterial);
+    }
+
     const dependencies = this.getAllDependencies();
     for (const dependency of dependencies) {
       const override = dependency.overrides.get(materialName);
       if (override) {
-        computedMaterialInstance.addDependency(override.material);
+        computedMaterialInstance.addDependency(override);
       }
     }
   }
@@ -120,21 +119,22 @@ export class ModelMaterialOverrides extends Observable {
           const dependencies = this.getAllDependencies();
 
           // Apply dependencies
-          self.replaceWith(defaultMaterial!);
+          if (defaultMaterial !== undefined) {
+            self.replaceWith(defaultMaterial);
+          } else {
+            self.resetToDefaults();
+          }
           for (const dependency of dependencies) {
             const override = dependency.overrides.get(materialName);
             if (override !== undefined) {
-              if (override.type === 'replace') {
-                self.replaceWith(override.material);
-              } else {
-                self.overrideWith(override.material);
-              }
+              self.overrideWith(override);
             }
           }
         },
       });
 
       this.computedMaterialInstances.set(materialName, materialInstance);
+      this.reconcileComputedMaterialInstanceDependencies(materialName);
 
       return materialInstance;
     }
@@ -149,6 +149,9 @@ export class ModelMaterialOverrides extends Observable {
     // Default material is at the top, since a ModelMaterialOverrides
     // MUST have a parent, and its parent is either another ModelMaterialOverrides
     // instance or the set of default materials.
+    // @NOTE Default material is not necessarily guaranteed to exist,
+    // since the top level might not have a material with this name
+    // e.g. if the defaults from another model are assigned
     let currentDependency = this.parent;
     while (true) {
       if (currentDependency instanceof ModelMaterialOverrides) {
@@ -181,13 +184,32 @@ export class ModelMaterialOverrides extends Observable {
       }
     }
 
+    // Reverse dependency order so that top level is first
+    dependencies.reverse();
+
     dependencies.push(this);
 
     return dependencies;
   }
 
+  // @NOTE parent can't be cleared … dangling references can't be cleaned up
+  // Might need to use weak references like Computed
   public get parent(): ModelMaterialOverridesParent { return this._parent; }
   public set parent(value: ModelMaterialOverridesParent) {
+    // Validate parent is not a descendant of this node
+    let validationTarget: ModelMaterialOverridesParent | undefined = value;
+    while (validationTarget !== undefined) {
+      if (validationTarget === this) {
+        throw new Error(`Cannot set ${ModelMaterialOverrides.name} parent to a descendent of itself`);
+      }
+
+      if (validationTarget instanceof ModelMaterialOverrides) {
+        validationTarget = validationTarget.parent;
+      } else {
+        validationTarget = undefined;
+      }
+    }
+
     // Stop observing old parent
     if (this.stopObservingParent) {
       this.stopObservingParent();

@@ -29,13 +29,14 @@ import {
   type ModelPartDefinition,
 } from './definitions';
 import { changeYUpModelDefinitionToZUp } from './util';
+import { DefaultMaterialDefinition } from './config';
 
 export class ObjLoader {
   private readonly objPath: string;
   private readonly filesystem: IFileSystem;
   private readonly parsedObj: ModelObj;
 
-  private readonly materialCache: Map<number, Promise<MaterialDefinition | undefined>>;
+  private readonly materialCache: Map<number, Promise<MaterialDefinition>>;
 
   private constructor(objPath: string, filesystem: IFileSystem, parsedObj: ModelObj) {
     this.objPath = objPath;
@@ -316,17 +317,17 @@ export class ObjLoader {
     }
   };
 
-  private async getCachedMaterial(materialId: number): Promise<MaterialDefinition | undefined> {
+  private async getCachedMaterial(materialId: number): Promise<MaterialDefinition> {
     const cachedMaterial = this.materialCache.get(materialId);
     if (cachedMaterial) {
       return await cachedMaterial;
     } else {
-      const materialDefinitionPromise = new Promise<MaterialDefinition | undefined>((resolve) => {
+      const materialDefinitionPromise = new Promise<MaterialDefinition>((resolve) => {
         const materialObj = this.parsedObj.materials[materialId];
         if (materialObj !== undefined) {
           void this.parseMaterial(materialObj).then(resolve);
         } else {
-          resolve(undefined);
+          resolve(DefaultMaterialDefinition);
         }
       });
       this.materialCache.set(materialId, materialDefinitionPromise);
@@ -382,7 +383,7 @@ export class ObjLoader {
 
     // Special "for fun" flag `multiplyDiffuseMap` seems to specify whether (if
     // a diffuse texture is defined) whether it should be blended with the
-    // diffuse colour. We HAVE to honour this because the .obj library
+    // diffuse color. We HAVE to honour this because the .obj library
     // will default diffuse color black if not specified.
     if (materialObj.diffuseMap && materialObj.multiplyDiffuseMap === false) {
       materialDefinition.diffuseColor = Color4.white().withA(materialObj.opacity * 0xFF);

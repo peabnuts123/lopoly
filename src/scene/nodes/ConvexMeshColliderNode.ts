@@ -1,7 +1,7 @@
 import { Vector3, type IReadonlyVector3 } from "@lopoly/engine/math/Vector3";
 import { type IScene } from "@lopoly/engine/scene/Scene";
 import { SceneNode } from "@lopoly/engine/scene/SceneNode";
-import type { Model } from "@lopoly/engine/models";
+import type { Model, ModelInstance } from "@lopoly/engine/models";
 import type { IWireframeDrawable, WireframeFaces } from "@lopoly/engine/util/DebugDraw";
 import { ModelNodeGeometry } from "@lopoly/engine/models/geometry";
 
@@ -10,14 +10,16 @@ import type { CollisionGroup } from "./ColliderNode";
 
 export class ConvexMeshColliderNode extends SATColliderNode implements IWireframeDrawable {
   private _model: Model;
+  private _modelInstance: ModelInstance;
   private geometry: ModelNodeGeometry;
 
   public constructor(scene: IScene, name: string, group: CollisionGroup, model: Model, parent?: SceneNode) {
     super(scene, name, group, parent);
 
     this._model = model;
+    this._modelInstance = model.createInstance();
     this.geometry = new ModelNodeGeometry({
-      model,
+      modelGeometry: this.modelInstance.geometry,
       worldMatrixComputed: this.worldMatrixComputed,
     });
   }
@@ -92,12 +94,18 @@ export class ConvexMeshColliderNode extends SATColliderNode implements IWirefram
     return this.geometry.allTriangles;
   }
 
-  public get model(): Model { return this._model; }
-  public set model(value: Model) {
+  public getModel(): Model {
+    return this._model;
+  }
+
+  public setModel(value: Model): void {
+    this._modelInstance = value.createInstance();
     this._model = value;
     this.geometry = new ModelNodeGeometry({
-      model: this._model,
+      modelGeometry: this.modelInstance.geometry,
       worldMatrixComputed: this.worldMatrixComputed,
     });
   }
+
+  public get modelInstance(): ModelInstance { return this._modelInstance; }
 }

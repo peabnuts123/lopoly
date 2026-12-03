@@ -56,7 +56,7 @@ export class Cubemap {
   /**
    * Create a {@link Cubemap} from a set of individual texture files.
    * @param engine Engine instance.
-   * @param paths Buffers for each individual texture.
+   * @param buffers Buffers for each individual texture.
    */
   public static async loadSeparateFromBuffer(engine: IEngine, buffers: CubemapParts<Uint8Array<ArrayBuffer>>): Promise<Cubemap> {
     const bitmaps = await mapCubemapParts(buffers, async (buffer) => {
@@ -82,7 +82,7 @@ export class Cubemap {
    *   └────┴────┴────┴────┘
    * ```
    * @param engine Engine instance.
-  * @param path Path to the cubemap texture file in a box-net layout.
+   * @param path Path to the cubemap texture file in a box-net layout.
    */
   public static async loadBoxNet(engine: IEngine, path: string): Promise<Cubemap> {
     const textureFile = await engine.fileSystem.readFile(path);
@@ -103,7 +103,7 @@ export class Cubemap {
    *   └────┴────┴────┴────┘
    * ```
    * @param engine Engine instance.
-  * @param buffer Buffer containing the bytes of a cubemap texture file in a box-net layout.
+   * @param buffer Buffer containing the bytes of a cubemap texture file in a box-net layout.
    */
   public static async loadBoxNetFromBuffer(engine: IEngine, buffer: Uint8Array<ArrayBuffer>): Promise<Cubemap> {
     const blob = new Blob([buffer]);

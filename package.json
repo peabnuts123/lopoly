@@ -20,6 +20,9 @@
     "url": "git+https://github.com/peabnuts123/lopoly.git"
   },
   "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
   "scripts": {
     "build": "tsx scripts/build.ts",
     "publish": "tsx scripts/publish.ts",
@@ -33,7 +36,8 @@
     "test:coverage": "npm run test -- --coverage && http-server coverage -p 8080",
     "lint": "eslint --max-warnings 0 --no-error-on-unmatched-pattern",
     "typecheck": "tsc --build tsconfig.json",
-    "checkall": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "checkexamples": "pushd examples/development && npm run checkall && popd && pushd examples/rat-game && npm run checkall && popd",
+    "checkall": "npm run typecheck && npm run lint && npm run checkexamples && npm run test && npm run build && echo 'Check-all succeeded ✅'"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.3.0",
@@ -47,6 +51,7 @@
     "@types/node": "^24.13.3",
     "@vitest/coverage-v8": "^4.1.0",
     "eslint": "^9.39.2",
+    "eslint-plugin-jsdoc": "^63.3.3",
     "http-server": "^14.1.1",
     "jsdom": "^27.4.0",
     "nodemon": "^3.1.14",

@@ -71,7 +71,7 @@ export class MeshPrimitiveGeometry {
   /** Axis-aligned extents that the geometry of this mesh primitive is contained within. */
   public readonly extents: IReadonlyAxisAlignedBoundingBox;
   /** Default material as read from the asset's definition. */
-  public readonly defaultMaterialDefinition: MaterialDefinition | undefined;
+  public readonly defaultMaterialDefinition: MaterialDefinition;
 
   /* Vertex attributes */
   public readonly positionAttribute: Readonly<VertexPositionAttribute>;

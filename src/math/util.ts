@@ -66,17 +66,28 @@ export function tan(value: number, period: number): number {
   return Math.tan(value / period * Tau);
 }
 
-/** Get a random number between `min` (inclusive) and `max` (exclusive).  */
+/**
+ * Get a random number between `min` (inclusive) and `max` (exclusive).
+ * @param min
+ * @param max
+ */
 export function rand(min: number, max: number): number {
   return Math.random() * (max - min) + min;
 }
-/** Get a random integer between `min` (inclusive) and `max` (exclusive).  */
+/**
+ * Get a random integer between `min` (inclusive) and `max` (exclusive).
+ * @param min
+ * @param max
+ */
 export function randInt(min: number, max: number): number {
   min = min < 0 ? Math.floor(min) : Math.ceil(min);
   max = max < 0 ? Math.floor(max) : Math.ceil(max);
   return Math.trunc(Math.random() * (max - min) + min);
 }
-/** Choose a random element from an array. */
+/**
+ * Choose a random element from an array.
+ * @param items
+ */
 export function chooseRandom<T>(items: T[]): T {
   return items[randInt(0, items.length)];
 }

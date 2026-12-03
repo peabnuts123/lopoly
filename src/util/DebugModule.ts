@@ -1,5 +1,5 @@
 import { type MediaStreamAudioDestinationNode, type IAudioContext } from 'standardized-audio-context';
-import  type { Engine, IEngine } from '@lopoly/engine/Engine';
+import type { Engine, IEngine } from '@lopoly/engine/Engine';
 import { zipSync } from 'fflate';
 
 
@@ -261,6 +261,7 @@ export class DebugModule {
 
   /**
    * Capture the contents of an HTML canvas as a png image.
+   * @param canvasSelector
    */
   public screenshot(canvasSelector: string = "canvas"): void {
     // Validation
@@ -459,6 +460,8 @@ export class DebugModule {
 
   /**
    * Helper to download frames as a ZIP file using fflate.
+   * @param frames
+   * @param audioBlob
    */
   private async _downloadFramesAsZip(frames: Uint8Array[], audioBlob?: Blob): Promise<void> {
     const files: Record<string, Uint8Array> = {};
@@ -478,6 +481,8 @@ export class DebugModule {
 
   /**
    * Prompt the user to save a blob as a file.
+   * @param blob
+   * @param filename
    */
   private async saveFile(blob: Blob, filename: string): Promise<void> {
     if (this.saveOverride) {

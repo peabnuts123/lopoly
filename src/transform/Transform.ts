@@ -215,7 +215,6 @@ export class Transform<T extends TransformNodeTarget> {
   /**
    * Add a child node to this node.
    * The child's local transform values will be recalculated to preserve its absolute transform values.
-   *
    * @param child - The child node to add
    * @throws {Error} If the child already has a different parent
    */
@@ -260,7 +259,6 @@ export class Transform<T extends TransformNodeTarget> {
    * Unless {@linkcode preserveLocalTransform} is set, the child's local transform values
    * will be recalculated to preserve its absolute transform values.
    * The child becomes a top-level node in the scene.
-   *
    * @param child - The scene node to remove
    * @param preserveLocalTransform - Whether to preserve the child's local transform when reparenting
    */
@@ -305,7 +303,6 @@ export class Transform<T extends TransformNodeTarget> {
 
   /**
    * Execute a callback function for each child node of this node.
-   *
    * @param fn - The callback function to execute for each child.
    * @param recursive - Whether to iterate recursively through the entire hierarchy or just this Transform's direct children.
    */
@@ -320,7 +317,6 @@ export class Transform<T extends TransformNodeTarget> {
 
   /**
    * Find a node within this transform's hierarchy.
-   *
    * @param fn - The test function to execute for each child.
    * @param recursive - Whether to iterate recursively through the entire hierarchy or just this Transform's direct children.
    */
