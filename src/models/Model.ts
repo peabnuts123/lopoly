@@ -1,5 +1,4 @@
-import type { Matrix4 } from "@lopoly/engine/math/Matrix4";
-import type { DrawTask, IEngine } from "@lopoly/engine/Engine";
+import type { IEngine } from "@lopoly/engine/Engine";
 import type { ModelDefinition, ModelPartDefinition } from "@lopoly/engine/loaders/definitions/model";
 import { Animation } from "@lopoly/engine/animation/Animation";
 import { Material } from "@lopoly/engine/materials/Material";
@@ -9,10 +8,12 @@ import { MeshSkin } from "./MeshSkin";
 import { ModelMaterialOverrides } from "./ModelMaterialOverrides";
 import { ModelGeometry } from "./geometry";
 import { ModelConfig } from "./ModelConfig";
+import type { MeshPrimitive } from './MeshPrimitive';
+import { MeshSkinInstance, ModelInstance, type ModelPartInstance } from "./instances";
 
 /**
- * A 3D model, comprised of a hierarchy of `ModelPart`s, which are comprised
- * of a collection of `MeshPrimitive`s (or not in the case of a bone).
+ * A 3D model, comprised of a hierarchy of {@link ModelPart}s, which are comprised
+ * of a collection of {@link MeshPrimitive}s (or not in the case of a bone).
  * ```
  * Model => (0..*) ModelPart => (0..*) MeshPrimitive
  * ```
@@ -43,8 +44,7 @@ export class Model {
   }
 
   /**
-   * Get all unique material names used by any part
-   * of this model.
+   * Get all unique material names used by any part of this model.
    */
   public getAllMaterialNames(): string[] {
     const allMaterialNames = new Set<string>();
@@ -58,33 +58,33 @@ export class Model {
     return [...allMaterialNames.values()];
   }
 
-  public createInstance(): Model {
-    const newRootParts: ModelPart[] = [];
-    const newParts: ModelPart[] = [];
+  public createInstance(): ModelInstance {
+    const newRootParts: ModelPartInstance[] = [];
+    const newParts: ModelPartInstance[] = [];
 
-    const newInstancesCache = new Map<ModelPart, ModelPart>();
+    const newInstancesCache = new Map<ModelPart, ModelPartInstance>();
 
     /**
      * Recursively instantiate a ModelPart and its children.
      * @param modelPart
      */
-    function createModelPartInstance(modelPart: ModelPart): ModelPart {
+    function createModelPartInstance(modelPart: ModelPart): ModelPartInstance {
       // Check if we've already instantiated this part
       const cachedResult = newInstancesCache.get(modelPart);
       if (cachedResult) {
         return cachedResult;
       } else {
         // Instantiate parent first
-        let parent: ModelPart | undefined;
+        let parent: ModelPartInstance | undefined;
         if (modelPart.parent) {
           parent = createModelPartInstance(modelPart.parent);
         }
 
         // Instantiate dependences for skinning first
-        let skin: MeshSkin | undefined;
+        let skin: MeshSkinInstance | undefined;
         if (modelPart.skin) {
           const skinJoinParts = modelPart.skin.skeleton.map(createModelPartInstance);
-          skin = new MeshSkin(skinJoinParts, modelPart.skin.inverseBindMatrices);
+          skin = new MeshSkinInstance(skinJoinParts, modelPart.skin.inverseBindMatrices);
         }
 
         // Create instance
@@ -92,7 +92,7 @@ export class Model {
 
         // Sanity check
         if (newInstancesCache.has(modelPart)) {
-          throw new Error(`Logic error: Attempted to instantiate ModelPart twice`);
+          throw new Error(`Logic error: Attempted to instantiate ${ModelPart.name} twice`);
         }
 
         newParts.push(instance);
@@ -118,11 +118,10 @@ export class Model {
       throw new Error(`Logic error: Expected Model instance to have the same amount of ModelParts. Original: ${this.allParts.length}. Instance: ${newParts.length}`);
     }
 
-    return new Model(
+    return new ModelInstance(
       newRootParts,
       newParts,
       this.animations,
-      this.materialOverrides,
       this.config,
     );
   }
@@ -133,19 +132,6 @@ export class Model {
 
   public removeMaterialOverride(materialName: string): void {
     this.materialOverrides.removeOverride(materialName);
-  }
-
-  public draw(engine: IEngine, drawQueue: DrawTask[], viewMatrix: Matrix4, worldMatrix: Matrix4, materialOverrides: ModelMaterialOverrides, renderLayer: number): void {
-    for (const modelPart of this.allParts) {
-      modelPart.draw(
-        engine,
-        drawQueue,
-        viewMatrix,
-        worldMatrix,
-        materialOverrides,
-        renderLayer,
-      );
-    }
   }
 
   public static async fromDefinition(engine: IEngine, definition: ModelDefinition): Promise<Model> {

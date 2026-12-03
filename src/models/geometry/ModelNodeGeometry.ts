@@ -4,16 +4,16 @@ import { Computed } from "@lopoly/engine/util/Computed";
 import { Optional, type Mutable } from "@lopoly/engine/util/types";
 import { AxisAlignedBoundingBox, type IReadonlyAxisAlignedBoundingBox } from "@lopoly/engine/collision";
 
-import type { Model } from "../Model";
 import {
   type Edge,
   type EdgeIndices,
   type IReadonlyTriangleIndices,
   type Triangle,
 } from "./Geometry";
+import type { ModelGeometry } from "./ModelGeometry";
 
 interface ModelNodeGeometryArgs {
-  model: Model;
+  modelGeometry: ModelGeometry;
   worldMatrixComputed: Computed<Matrix4>;
 }
 
@@ -34,19 +34,19 @@ export class ModelNodeGeometry {
   private readonly _aabb: Computed<Optional<IReadonlyAxisAlignedBoundingBox>>;
   private readonly _approximateAabb: Computed<Optional<IReadonlyAxisAlignedBoundingBox>>;
 
-  public constructor({ model, worldMatrixComputed }: ModelNodeGeometryArgs) {
+  public constructor({ modelGeometry, worldMatrixComputed }: ModelNodeGeometryArgs) {
     /* Vertex positions */
     this._allVertexPositions = new Computed<readonly IReadonlyVector3[]>([], {
       dependencies: [
         worldMatrixComputed,
-        model.geometry.allVertexPositionsComputed,
+        modelGeometry.allVertexPositionsComputed,
       ],
       recompute: (_self) => {
         const self = _self as Vector3[]; // @NOTE type laundering for mutability
 
         let vertexCount = 0;
         const worldMatrix = worldMatrixComputed.value;
-        for (const vertexPosition of model.geometry.allVertexPositionsComputed.value) {
+        for (const vertexPosition of modelGeometry.allVertexPositionsComputed.value) {
           let current: Vector3;
           if (self[vertexCount] !== undefined) {
             // Re-use existing instances
@@ -75,14 +75,14 @@ export class ModelNodeGeometry {
     this._allVertexNormals = new Computed<readonly IReadonlyVector3[]>([], {
       dependencies: [
         worldMatrixTransposedInverseComputed,
-        model.geometry.allVertexNormalsComputed,
+        modelGeometry.allVertexNormalsComputed,
       ],
       recompute: (_self) => {
         const self = _self as Vector3[]; // @NOTE type laundering for mutability
 
         let vertexCount = 0;
         const worldMatrixTransposedInverse = worldMatrixTransposedInverseComputed.value;
-        for (const vertexNormal of model.geometry.allVertexNormalsComputed.value) {
+        for (const vertexNormal of modelGeometry.allVertexNormalsComputed.value) {
           let current: Vector3;
           if (self[vertexCount] !== undefined) {
             // Re-use existing instances
@@ -101,7 +101,7 @@ export class ModelNodeGeometry {
 
     /* Triangles */
     // @NOTE Just an alias, since no further computation required
-    this._allTriangleIndices = model.geometry.allTriangleIndicesComputed;
+    this._allTriangleIndices = modelGeometry.allTriangleIndicesComputed;
     this._allTriangles = new Computed<readonly Triangle[]>([], {
       dependencies: [
         this._allVertexPositions,
@@ -136,14 +136,14 @@ export class ModelNodeGeometry {
     this._allTriangleNormals = new Computed<readonly IReadonlyVector3[]>([], {
       dependencies: [
         worldMatrixTransposedInverseComputed,
-        model.geometry.allTriangleNormalsComputed,
+        modelGeometry.allTriangleNormalsComputed,
       ],
       recompute: (_self) => {
         const self = _self as Vector3[]; // @NOTE type laundering for mutability
 
         let vertexCount = 0;
         const worldMatrixTransposedInverse = worldMatrixTransposedInverseComputed.value;
-        for (const triangleNormal of model.geometry.allTriangleNormalsComputed.value) {
+        for (const triangleNormal of modelGeometry.allTriangleNormalsComputed.value) {
           let current: Vector3;
           if (self[vertexCount] !== undefined) {
             // Re-use existing instances
@@ -162,7 +162,7 @@ export class ModelNodeGeometry {
 
     /* Edges */
     // @NOTE Just an alias, since no further computation required
-    this._allEdgeIndices = model.geometry.allEdgeIndicesComputed;
+    this._allEdgeIndices = modelGeometry.allEdgeIndicesComputed;
     this._allEdges = new Computed<readonly Edge[]>([], {
       dependencies: [
         this._allVertexPositions,
@@ -197,11 +197,11 @@ export class ModelNodeGeometry {
 
     /* Colors */
     // @NOTE Just an alias, since no further computation required
-    this._allVertexColors = model.geometry.allVertexColorsComputed;
+    this._allVertexColors = modelGeometry.allVertexColorsComputed;
 
     /* Texture coordinates */
     // @NOTE Just an alias, since no further computation required
-    this._allVertexTextureCoordinates = model.geometry.allVertexTextureCoordinatesComputed;
+    this._allVertexTextureCoordinates = modelGeometry.allVertexTextureCoordinatesComputed;
 
     /* AABB */
     this._aabb = new Computed<Optional<IReadonlyAxisAlignedBoundingBox>>(Optional(), {
@@ -228,11 +228,11 @@ export class ModelNodeGeometry {
     this._approximateAabb = new Computed<Optional<IReadonlyAxisAlignedBoundingBox>>(Optional(), {
       dependencies: [
         worldMatrixComputed,
-        model.geometry.approximateAabbComputed,
+        modelGeometry.approximateAabbComputed,
       ],
       recompute: (_self) => {
         const self = _self as Optional<AxisAlignedBoundingBox>; // @NOTE type laundering for mutability
-        const modelApproximateAabb = model.geometry.approximateAabbComputed.value;
+        const modelApproximateAabb = modelGeometry.approximateAabbComputed.value;
         if (modelApproximateAabb.value === undefined) {
           // Entire model has no geometry 🤯
           self.value = undefined;

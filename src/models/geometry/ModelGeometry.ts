@@ -5,7 +5,6 @@ import { Computed } from "@lopoly/engine/util/Computed";
 import { Optional, type Mutable } from "@lopoly/engine/util/types";
 import { AxisAlignedBoundingBox, type IReadonlyAxisAlignedBoundingBox } from "@lopoly/engine/collision";
 
-import type { ModelPart } from "../ModelPart";
 import type { ModelConfig } from "../ModelConfig";
 import {
   TriangleIndices,
@@ -14,6 +13,12 @@ import {
   type IReadonlyTriangleIndices,
   type Triangle,
 } from "./Geometry";
+import type { ModelPartGeometry } from "./ModelPartGeometry";
+
+export interface ModelPartGeometryInfo {
+  hasSkin: boolean;
+  geometry: ModelPartGeometry;
+}
 
 /**
  * Exposes a read-only view of the combined geometry of an entire model.
@@ -31,7 +36,7 @@ export class ModelGeometry {
   private readonly _aabb: Computed<Optional<IReadonlyAxisAlignedBoundingBox>>;
   private readonly _approximateAabb: Computed<Optional<IReadonlyAxisAlignedBoundingBox>>;
 
-  public constructor(parts: ModelPart[], modelConfig: ModelConfig) {
+  public constructor(parts: ModelPartGeometryInfo[], modelConfig: ModelConfig) {
     /* Vertex positions */
     this._allVertexPositions = new Computed<readonly IReadonlyVector3[]>([], {
       dependencies: [
@@ -271,7 +276,7 @@ export class ModelGeometry {
       recompute: (_self) => {
         const self = _self as Optional<AxisAlignedBoundingBox>;
 
-        const anyPartsHaveSkin = parts.some((part) => part.skin !== undefined);
+        const anyPartsHaveSkin = parts.some((part) => part.hasSkin);
 
         if (modelConfig.aabbApproximationPolicy.type === 'fixed' && anyPartsHaveSkin) {
           /* Fixed size AABB approximation (skinned models ONLY) */

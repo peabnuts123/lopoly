@@ -1,4 +1,5 @@
 export * from './geometry';
+export * from './instances';
 export * from './MeshPrimitive';
 export * from './MeshPrimitiveCache';
 export * from './MeshSkin';

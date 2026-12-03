@@ -101,6 +101,7 @@ These items are roughly in priority order.
   - We should consider introducing a concept called "ModelInstance" and/or preserving the reference to the original param (it currently is discarded)
 - BUG: Setting scene ambient light to Color.white() isn't fullbright.
 - Support for analog triggers on gamepad
+- ModelMaterialOverrides parent reference can prevent an orphaned `ModelMaterialOverrides` instance from freeing
 
 ### Feedback from PolyZone integration
 - Add `tabIndex` to canvas - it is a prerequisite for input working

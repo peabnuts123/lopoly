@@ -3,7 +3,7 @@ import { Vector3 } from "@lopoly/engine/math/Vector3";
 import { Quaternion } from "@lopoly/engine/math/Quaternion";
 import { Vector2 } from "@lopoly/engine/math/Vector2";
 import type { AnimationChannelDefinition, AnimationChannelTargetPath, AnimationChannelValues, AnimationSamplerInterpolation, AnimationTypeValue } from "@lopoly/engine/loaders/definitions";
-import type { Model, ModelPart } from "@lopoly/engine/models";
+import type { ModelInstance, ModelPartInstance } from "@lopoly/engine/models";
 
 // @TODO Could have subclasses for Translation, Rotation, Scale
 export class AnimationChannel {
@@ -13,8 +13,8 @@ export class AnimationChannel {
   private readonly interpolation: AnimationSamplerInterpolation;
   private readonly targetNodeProperty: AnimationChannelTargetPath;
 
-  private currentModel: Model | undefined = undefined;
-  private currentModelTarget: ModelPart | undefined = undefined;
+  private currentModel: ModelInstance | undefined = undefined;
+  private currentModelTarget: ModelPartInstance | undefined = undefined;
 
   public constructor(
     definition: AnimationChannelDefinition,
@@ -26,7 +26,7 @@ export class AnimationChannel {
     this.targetNodeProperty = definition.targetPartProperty;
   }
 
-  public update(currentAnimationTime: number, target: Model): void {
+  public update(currentAnimationTime: number, target: ModelInstance): void {
     if (this.timestamps.length === 1) {
       // @NOTE Special case, animation just has 1 keyframe /shrug
       this.assignAnimatedValue(target, 0, undefined, currentAnimationTime);
@@ -58,10 +58,10 @@ export class AnimationChannel {
   private tmp_assignAnimatedValue_vec2 = Vector2.zero();
   private tmp_assignAnimatedValue_vec3 = Vector3.zero();
   private tmp_assignAnimatedValue_quat = Quaternion.identity();
-  private assignAnimatedValue(target: Model, previousTimestampIndex: number, nextTimestampIndex: undefined, animationTime: number): void;
-  private assignAnimatedValue(targetNode: Model, previousTimestampIndex: undefined, nextTimestampIndex: number, animationTime: number): void;
-  private assignAnimatedValue(targetNode: Model, previousTimestampIndex: number, nextTimestampIndex: number, animationTime: number): void;
-  private assignAnimatedValue(targetNode: Model, previousTimestampIndex: number | undefined, nextTimestampIndex: number | undefined, animationTime: number): void {
+  private assignAnimatedValue(target: ModelInstance, previousTimestampIndex: number, nextTimestampIndex: undefined, animationTime: number): void;
+  private assignAnimatedValue(targetNode: ModelInstance, previousTimestampIndex: undefined, nextTimestampIndex: number, animationTime: number): void;
+  private assignAnimatedValue(targetNode: ModelInstance, previousTimestampIndex: number, nextTimestampIndex: number, animationTime: number): void;
+  private assignAnimatedValue(targetNode: ModelInstance, previousTimestampIndex: number | undefined, nextTimestampIndex: number | undefined, animationTime: number): void {
     if (previousTimestampIndex === undefined) {
       // Peg to initial value
       this.setValue(targetNode, this.values.values[nextTimestampIndex!]);
@@ -126,7 +126,7 @@ export class AnimationChannel {
     }
   }
 
-  private setValue(model: Model, value: AnimationTypeValue): void {
+  private setValue(model: ModelInstance, value: AnimationTypeValue): void {
     // Cache target model part so we don't have to compute it per channel per frame
     if (model !== this.currentModel) {
       this.currentModelTarget = model.allParts.find((node) => node.name === this.targetNodeName);
