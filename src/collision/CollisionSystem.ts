@@ -43,7 +43,6 @@ export class CollisionSystem {
    * Get whether two collision groups can interact.
    * @param groupA
    * @param groupB
-   * @returns
    */
   public canInteract(groupA: number, groupB: number): boolean {
     return !!(this.interactionMatrix[groupA] & (1 << groupB));

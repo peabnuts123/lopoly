@@ -109,7 +109,6 @@ export abstract class SceneNode {
   /**
    * Called each frame to update this node's state. Override this method in subclasses
    * to implement per-frame update logic.
-   *
    * @param dt - The time elapsed since the last frame, in seconds
    * @param time - Arbitrary number that increases in real time.
    */

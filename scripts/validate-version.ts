@@ -49,6 +49,7 @@ console.log(`Package version '${versionedSlug}' does not exist on npm`);
 
 /**
  * Query npm for a specified package slug.
+ * @param slug
  */
 function queryNpm(slug: string): QueryNpmResult {
   const result = spawnSync('npm', [

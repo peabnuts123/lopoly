@@ -59,6 +59,7 @@ export class Matrix4 extends Observable {
   /**
    * Create a new instance of Matrix4. Will be initialised to an identity matrix
    * if no initial values are provided.
+   * @param initialValues
    */
   public constructor(initialValues?: Matrix4InitialValues | TypedArray) {
     super();

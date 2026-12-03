@@ -50,7 +50,6 @@ export class ModelMaterialOverrides extends Observable {
    * Set a material override.
    * @param materialName Name of the material to override.
    * @param material Material properties to override.
-   * @param type Whether to replace or override material properties.
    */
   public setOverride(materialName: string, material: Material): void {
     this.overrides.set(materialName, material);

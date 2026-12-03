@@ -224,7 +224,7 @@ export abstract class RayCast {
    * @param rayDirection Direction of the ray being cast. Does not need to be normalized.
    * @param triangle {@linkcode Triangle} to cast against.
    * @returns Intersection point expressed as a scalar of {@linkcode rayDirection}, or `undefined` if no intersection.
-  */
+   */
   // From: https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
   public static intersectTriangle(rayOrigin: IReadonlyVector3, rayDirection: IReadonlyVector3, triangle: Triangle): number | undefined {
     const edge1 = RayCast.tmp_intersectTriangle[0].setValue(triangle[1]).subtractSelf(triangle[0]);

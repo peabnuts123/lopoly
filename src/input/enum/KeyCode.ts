@@ -4,7 +4,7 @@ import { createInputEnum, type InputEnumValues } from "./InputEnum";
 // @TODO Expand this by testing on other devices
 /**
  * A key pressed on a keyboard.
-*/
+ */
 export const KeyCode = createInputEnum('Keyboard', {
   Escape: 'Escape',
   F1: 'F1',

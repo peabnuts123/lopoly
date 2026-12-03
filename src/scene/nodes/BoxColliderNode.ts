@@ -85,6 +85,7 @@ export class BoxColliderNode extends SATColliderNode implements IWireframeDrawab
    *
    * NOTE: The returned instances are reused on each call, so modifying their value
    * may cause unintended side-effects.
+   * @param offset
    */
   public getVerticesWorldSpace(offset?: Vector3): readonly IReadonlyVector3[] {
     this._getVerticesWorldSpace__HalfDimensionsTmp.setValue(this.x / 2, this.y / 2, this.z / 2);

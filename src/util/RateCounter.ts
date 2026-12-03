@@ -37,6 +37,7 @@ export class RateCounter {
    * @param label Label to print in log messages
    * @param per Divisor factor for recorded rates. e.g. `2` = halve printed values. Can also be an instance of
    * another RateCounter to divide the rate by the other RateCounter's value.
+   * @param options
    */
   public constructor(label: string, per?: number | RateCounter, options: Partial<RateCounterConstructorOptions> = {}) {
     this.label = label;
