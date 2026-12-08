@@ -19,7 +19,7 @@ export class ModelNode extends DrawableSceneNode implements IWireframeDrawable {
   private currentAnimationSpeed: number = 1;
 
   public renderLayer: number = 0;
-  private materialOverrides: ModelMaterialOverrides;
+  public readonly materialOverrides: ModelMaterialOverrides;
   private _geometry: ModelNodeGeometry;
 
   public constructor(scene: IScene, name: string, model: Model, parent?: SceneNode) {

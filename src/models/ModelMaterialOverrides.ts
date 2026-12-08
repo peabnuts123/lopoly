@@ -68,6 +68,27 @@ export class ModelMaterialOverrides extends Observable {
   }
 
   /**
+   * Create a new {@link ModelMaterialOverrides} instance and rewire it into
+   * the hierarchy between this instance and its existing parent.
+   *
+   * Before:
+   * ```
+   * this -> parent
+   * ```
+   *
+   * After:
+   * ```
+   * this -> new instance -> parent
+   * ```
+   * @returns Newly created parent instance.
+   */
+  public insertParentLayer(): ModelMaterialOverrides {
+    const newParent = new ModelMaterialOverrides(this.parent);
+    this.parent = newParent;
+    return newParent;
+  }
+
+  /**
    * Fired whenever a parent (either transitive or direct) mutates a property.
    */
   private onParentChange(): void {
