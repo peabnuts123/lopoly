@@ -6,7 +6,6 @@ import { DirectionalLightNode, ObjectNode, Scene, SceneNode } from '@lopoly/engi
 import { WebFileSystem } from '@lopoly/engine/filesystem/WebFileSystem';
 
 import { DebugGeometry } from '@game/util/DebugGeometry';
-import { GltfLoader } from '@lopoly/engine/loaders/GltfLoader';
 import { Material, ShaderBlendingMode } from '@lopoly/engine/materials';
 import { Cubemap, Texture } from '@lopoly/engine/textures';
 
@@ -67,8 +66,7 @@ export abstract class Game {
       unlit: true,
     });
 
-    const gemModelDefinition = await GltfLoader.loadModel('/models/gem.glb', fileSystem);
-    const gemModel = await Model.fromDefinition(engine, gemModelDefinition);
+    const gemModel = await Model.load(engine, '/models/gem.glb');
     const shineCubemap = await Cubemap.loadBoxNet(engine, '/textures/cubemaps/shine_box-net.png');
     const gemMaterial = new Material({
       diffuseColor: Color4.fuchsia(),

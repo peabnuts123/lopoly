@@ -4,7 +4,6 @@ import { Model } from '@lopoly/engine/models';
 import { Engine } from '@lopoly/engine/Engine';
 import { Scene } from '@lopoly/engine/scene';
 import { WebFileSystem } from '@lopoly/engine/filesystem/WebFileSystem';
-import { GltfLoader } from '@lopoly/engine/loaders/GltfLoader';
 import { GamepadAxis, GamepadButton, KeyCode, MouseWheelDirection } from '@lopoly/engine/input';
 
 import { DebugGeometry } from '@game/util/DebugGeometry';
@@ -101,20 +100,14 @@ export abstract class Game {
       ],
     });
 
-    /* Model definitions */
+    /* Models */
     const cubeModel = await Model.fromDefinition(engine, {
       rootParts: [debugGeometry.simplePart({ name: 'cube' })],
       animations: [],
       dependencies: [],
     });
-    const rigDefinition = await GltfLoader.loadModel('/models/Rig_Medium_MovementBasic.glb', fileSystem);
-    const playerModelDefinition = await GltfLoader.loadModel('/models/rig_mage.glb', fileSystem);
-    console.log(playerModelDefinition.rootParts);
-    playerModelDefinition.rootParts.forEach((modelPart) => modelPart.transform.scale.scaleSelf(0.75));
-
-    /* Models */
-    const playerModel = await Model.fromDefinition(engine, playerModelDefinition);
-    const rig = await Model.fromDefinition(engine, rigDefinition);
+    const playerModel = await Model.load(engine, '/models/rig_mage.glb');
+    const rig = await Model.load(engine, '/models/Rig_Medium_MovementBasic.glb');
 
     /* Lighting */
     if (Flags.LightingEnabled) {
@@ -186,6 +179,7 @@ export abstract class Game {
     // Player
     const player = new ModelNode(scene, 'player', playerModel);
     player.animationSource = rig;
+    player.scale.scaleSelf(0.75);
 
     const playerSpeedH = Vector2.zero();
     let playerSpeedV = 0;

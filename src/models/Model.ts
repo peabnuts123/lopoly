@@ -2,7 +2,9 @@ import type { IEngine } from "@lopoly/engine/Engine";
 import type { ModelDefinition, ModelPartDefinition } from "@lopoly/engine/loaders/definitions/model";
 import { Animation } from "@lopoly/engine/animation/Animation";
 import { Material } from "@lopoly/engine/materials/Material";
+import { ModelLoaderManifest, type ModelLoader } from "@lopoly/engine/loaders";
 
+import { getFileExtension } from "../util";
 import { ModelPart } from "./ModelPart";
 import { MeshSkin } from "./MeshSkin";
 import { ModelMaterialOverrides } from "./ModelMaterialOverrides";
@@ -10,6 +12,10 @@ import { ModelGeometry } from "./geometry";
 import { ModelConfig } from "./ModelConfig";
 import type { MeshPrimitive } from './MeshPrimitive';
 import { MeshSkinInstance, ModelInstance, type ModelPartInstance } from "./instances";
+
+export interface ModelLoadOptions {
+  loader?: ModelLoader;
+}
 
 /**
  * A 3D model, comprised of a hierarchy of {@link ModelPart}s, which are comprised
@@ -132,6 +138,25 @@ export class Model {
 
   public removeMaterialOverride(materialName: string): void {
     this.materialOverrides.removeOverride(materialName);
+  }
+
+  public static async load(engine: IEngine, path: string, options: ModelLoadOptions = {}): Promise<Model> {
+    // Determine which loader to use
+    let loader = options.loader;
+    const pathExtension = getFileExtension(path);
+    if (loader === undefined) {
+      loader = ModelLoaderManifest[pathExtension];
+    }
+
+    // Validate that loader has been determined
+    if (loader === undefined) {
+      const allSupportedExtensions = Object.keys(ModelLoaderManifest);
+      throw new Error(`Cannot automatically determine loader to use for file (path='${path}'). Try specifying 'loader' in options. Supported extensions: ${allSupportedExtensions.join(', ')}`);
+    }
+
+    // Load definition immediately
+    const definition = await loader.loadModel(path, engine.fileSystem);
+    return Model.fromDefinition(engine, definition);
   }
 
   public static async fromDefinition(engine: IEngine, definition: ModelDefinition): Promise<Model> {

@@ -41,7 +41,7 @@ export function canonicalisePath(path: string, stripProtocol: boolean = false): 
  * Get the file extension of the given path. Includes the dot e.g. `.txt`.
  * Returns empty string if file has no extension.
  * @param path File path e.g. `models/player/player.obj`
- * @returns File extension include the dot (e.g. `.obj`), or empty string if path has no extension.
+ * @returns File extension including the dot (e.g. `.obj`), or empty string if path has no extension.
  */
 export function getFileExtension(path: string): string {
   const match = /\.[^.]+$/.exec(path);

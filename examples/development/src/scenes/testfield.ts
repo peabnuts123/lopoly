@@ -60,56 +60,6 @@ export abstract class Game {
 
     const debugGeometry = new DebugGeometry(fileSystem);
 
-    const models: ModelDefinition[] = [
-      /* 00 - Ground */
-      {
-        rootParts: [debugGeometry.simplePart({
-          name: 'ground',
-          primitive: debugGeometry.cubePrimitive(),
-          material: await debugGeometry.material({
-            name: 'ground',
-            diffuseTexturePath: '/textures/stones.png',
-          }),
-        })],
-        animations: [],
-        dependencies: [],
-      },
-      /* 01 - Real model */
-      await GltfLoader.loadModel('/models/burger.glb', fileSystem),
-      /* 02 - Blending sample */
-      {
-        rootParts: [debugGeometry.simplePart({
-          name: 'blending',
-          primitive: debugGeometry.cubePrimitive(),
-          material: await debugGeometry.material({
-            name: 'blending',
-            diffuseTexturePath: '/textures/stones.png',
-          }),
-        })],
-        animations: [],
-        dependencies: [],
-      },
-      /* 03 - Dumpster model */
-      await GltfLoader.loadModel('/models/dumpster.glb', fileSystem),
-      /* 04 - Animated source */
-      await GltfLoader.loadModel('/models/Rig_Medium_General.glb', fileSystem),
-      /* 05 - Animation target */
-      await GltfLoader.loadModel('/models/rig_mage.glb', fileSystem),
-      /* 06 - Plane */
-      {
-        rootParts: [debugGeometry.simplePart({
-          name: 'ground',
-          primitive: debugGeometry.planePrimitive(100, 100),
-          material: await debugGeometry.material({
-            name: 'ground',
-            diffuseTexturePath: '/textures/stones.png',
-          }),
-        })],
-        animations: [],
-        dependencies: [],
-      },
-    ];
-
     const runLoopHooks: Array<(dt: number, time: number) => void> = [];
 
     // Get debug canvas
@@ -120,9 +70,19 @@ export abstract class Game {
     scene.clearColor = new Color3(0, 0, 50);
 
     // Load models
-    const boxModel = await Model.fromDefinition(engine, models[0]);
-    // const planeModel = await Model.fromDefinition(engine, models[6]);
-    const burgerModel = await Model.fromDefinition(engine, models[1]);
+    const boxModel = await Model.fromDefinition(engine, {
+      rootParts: [debugGeometry.simplePart({
+        name: 'ground',
+        primitive: debugGeometry.cubePrimitive(),
+        material: await debugGeometry.material({
+          name: 'ground',
+          diffuseTexturePath: '/textures/stones.png',
+        }),
+      })],
+      animations: [],
+      dependencies: [],
+    });
+    const burgerModel = await Model.load(engine, '/models/burger.glb');
 
     const cameraOrigin = new ObjectNode(scene, 'camera_origin');
     const camera = new CameraNode(scene, 'camera', 70, cameraOrigin);
@@ -341,7 +301,18 @@ export abstract class Game {
     /* Blending test stuff */
     if (Flags.BlendingTestsEnabled) {
       const space = 1.5;
-      const blendingModel = await Model.fromDefinition(engine, models[2]);
+      const blendingModel = await Model.fromDefinition(engine, {
+        rootParts: [debugGeometry.simplePart({
+          name: 'blending',
+          primitive: debugGeometry.cubePrimitive(),
+          material: await debugGeometry.material({
+            name: 'blending',
+            diffuseTexturePath: '/textures/stones.png',
+          }),
+        })],
+        animations: [],
+        dependencies: [],
+      });
       const blendingAverage = new ModelNode(scene, 'blending_average', blendingModel);
       blendingAverage.position.x = space;
       blendingAverage.position.y = space;
@@ -380,13 +351,12 @@ export abstract class Game {
 
     /* Intersecting Colliders */
     if (Flags.IntersectingCollidersEnabled) {
-      const colliderModel = await Model.fromDefinition(engine, models[0]);
-      const staticColliderParent = new ModelNode(scene, "static_collider_parent", colliderModel);
+      const staticColliderParent = new ModelNode(scene, "static_collider_parent", boxModel);
       staticColliderParent.position.z = 2.5;
       const staticCollider = new BoxColliderNode(scene, "static_collider", 0, {
         x: 1, y: 1, z: 1,
       }, staticColliderParent);
-      const rotatingColliderParent = new ModelNode(scene, "rotating_collider_parent", colliderModel);
+      const rotatingColliderParent = new ModelNode(scene, "rotating_collider_parent", boxModel);
       rotatingColliderParent.position.x = 1.2;
       rotatingColliderParent.position.z = 2.5;
       const rotatingCollider = new BoxColliderNode(scene, "rotating_collider", 0, {
@@ -428,7 +398,7 @@ export abstract class Game {
         return [model, collider];
       }
       const speed = 0.35;
-      const dumpsterModel = await Model.fromDefinition(engine, models[3]);
+      const dumpsterModel = await Model.load(engine, '/models/dumpster.glb');
       const convexColliderNode = new ModelNode(scene, "convex", dumpsterModel);
       convexColliderNode.scale.scaleSelf(2);
       const convexCollider = new ConvexMeshColliderNode(scene, "collider", 0, dumpsterModel, convexColliderNode);
@@ -443,9 +413,11 @@ export abstract class Game {
 
     /* Animation */
     if (Flags.AnimationTestEnabled) {
-      const animatedModel = await Model.fromDefinition(engine, models[4]);
+      const animatedModel = await Model.load(engine, '/models/Rig_Medium_General.glb');
       const nonAnimatedModel = await Model.fromDefinition(engine,
-        addVertexColors(models[5]),
+        addVertexColors(
+          await GltfLoader.loadModel('/models/rig_mage.glb', fileSystem),
+        ),
       );
 
       // @TODO bake this API into the types
