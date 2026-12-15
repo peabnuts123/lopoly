@@ -124,7 +124,7 @@ export abstract class SceneNode {
   public destroy(): void {
     // Flag that object has been destroyed to prevent multiple calls
     if (this.isDestroyed) return;
-    this._isDestroyed = true;
+    this.isDestroyed = true;
 
     // Remove node from scene hierarchy
     if (this.parent === undefined) {
@@ -135,7 +135,12 @@ export abstract class SceneNode {
 
     // Fire callbacks
     this.onDestroyedSafe();
-    this.forEachChild((child) => child.onDestroyedSafe(), { recursive: true, includeDisabled: true });
+    this.forEachChild((child) => {
+      if (child.isDestroyed === false) {
+        child.isDestroyed = true;
+        child.onDestroyedSafe();
+      }
+    }, { recursive: true, includeDisabled: true });
   }
 
   protected onEnabled(): void { }
@@ -324,6 +329,7 @@ export abstract class SceneNode {
   }
 
   public get isDestroyed(): boolean { return this._isDestroyed; }
+  private set isDestroyed(value: boolean) { this._isDestroyed = value; }
 
   public get position(): Vector3 { return this.transform.position; }
   public set position(value: Vector3) { this.transform.position = value; }

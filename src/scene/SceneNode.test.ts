@@ -888,6 +888,9 @@ describe(SceneNode.name, () => {
       const initialParentTimesDestroyCalled = parentNode.timesOnDestroyedCalled;
       const initialChildTimesDestroyCalled = childNode.timesOnDestroyedCalled;
       const initialGrandchildTimesDestroyCalled = grandchildNode.timesOnDestroyedCalled;
+      const initialParentNodeIsDestroyed = parentNode.isDestroyed;
+      const initialChildNodeIsDestroyed = childNode.isDestroyed;
+      const initialGrandchildNodeIsDestroyed = grandchildNode.isDestroyed;
 
       // Test
       parentNode.destroy();
@@ -896,6 +899,9 @@ describe(SceneNode.name, () => {
       const updatedParentTimesDestroyCalled = parentNode.timesOnDestroyedCalled;
       const updatedChildTimesDestroyCalled = childNode.timesOnDestroyedCalled;
       const updatedGrandchildTimesDestroyCalled = grandchildNode.timesOnDestroyedCalled;
+      const updatedParentNodeIsDestroyed = parentNode.isDestroyed;
+      const updatedChildNodeIsDestroyed = childNode.isDestroyed;
+      const updatedGrandchildNodeIsDestroyed = grandchildNode.isDestroyed;
 
       // Assert
       expect(initialSceneNodes).toContain(parentNode);
@@ -910,6 +916,53 @@ describe(SceneNode.name, () => {
       expect(updatedParentTimesDestroyCalled).toBe(1);
       expect(updatedChildTimesDestroyCalled).toBe(1);
       expect(updatedGrandchildTimesDestroyCalled).toBe(1);
+      expect(initialParentNodeIsDestroyed).toBe(false);
+      expect(initialChildNodeIsDestroyed).toBe(false);
+      expect(initialGrandchildNodeIsDestroyed).toBe(false);
+      expect(updatedParentNodeIsDestroyed).toBe(true);
+      expect(updatedChildNodeIsDestroyed).toBe(true);
+      expect(updatedGrandchildNodeIsDestroyed).toBe(true);
+    });
+    test("Destroying the child of a destroyed parent does not destroy it again", () => {
+      // Setup
+      const engine = new MockEngine();
+      const scene = new MockScene(engine);
+      const parentNode = new MockSceneNode(scene, 'mock:parentNode');
+      const childNode = new MockSceneNode(scene, 'mock:childNode', { parent: parentNode });
+
+      // const initialSceneNodes = scene.getAllNodes();
+      const initialParentTimesDestroyCalled = parentNode.timesOnDestroyedCalled;
+      const initialChildTimesDestroyCalled = childNode.timesOnDestroyedCalled;
+      const initialParentNodeIsDestroyed = parentNode.isDestroyed;
+      const initialChildNodeIsDestroyed = childNode.isDestroyed;
+
+      // Test
+      parentNode.destroy();
+      const updatedParentTimesDestroyCalled = parentNode.timesOnDestroyedCalled;
+      const updatedChildTimesDestroyCalled = childNode.timesOnDestroyedCalled;
+      const updatedParentNodeIsDestroyed = parentNode.isDestroyed;
+      const updatedChildNodeIsDestroyed = childNode.isDestroyed;
+
+      childNode.destroy();
+      const afterChildDestroyParentTimesDestroyCalled = parentNode.timesOnDestroyedCalled;
+      const afterChildDestroyChildTimesDestroyCalled = childNode.timesOnDestroyedCalled;
+      const afterChildDestroyParentNodeIsDestroyed = parentNode.isDestroyed;
+      const afterChildDestroyChildNodeIsDestroyed = childNode.isDestroyed;
+
+
+      // Assert
+      expect(initialParentTimesDestroyCalled).toBe(0);
+      expect(initialChildTimesDestroyCalled).toBe(0);
+      expect(updatedParentTimesDestroyCalled).toBe(1);
+      expect(updatedChildTimesDestroyCalled).toBe(1);
+      expect(afterChildDestroyParentTimesDestroyCalled).toBe(1);
+      expect(afterChildDestroyChildTimesDestroyCalled).toBe(1);
+      expect(initialParentNodeIsDestroyed).toBe(false);
+      expect(initialChildNodeIsDestroyed).toBe(false);
+      expect(updatedParentNodeIsDestroyed).toBe(true);
+      expect(updatedChildNodeIsDestroyed).toBe(true);
+      expect(afterChildDestroyParentNodeIsDestroyed).toBe(true);
+      expect(afterChildDestroyChildNodeIsDestroyed).toBe(true);
     });
     test("Destroying a node twice does not fire onDestroyed callback a second time", () => {
       // Setup
@@ -924,8 +977,6 @@ describe(SceneNode.name, () => {
       const firstUpdatedTimesOnDestroyCalled = node.timesOnDestroyedCalled;
       node.destroy();
       const secondUpdatedTimesOnDestroyCalled = node.timesOnDestroyedCalled;
-
-
 
       // Assert
       expect(initialTimesOnDestroyCalled).toBe(0);
