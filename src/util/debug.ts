@@ -6,9 +6,7 @@ export function getAllMaterialNamesForModelDefinition(model: ModelDefinition): s
   const iterateModelPart = (modelPartDefinition: ModelPartDefinition): void => {
     if (modelPartDefinition.mesh) {
       for (const primitive of modelPartDefinition.mesh.primitives) {
-        if (primitive.material) {
-          allMaterialNames.add(primitive.material.name);
-        }
+        allMaterialNames.add(primitive.material.name);
       }
     }
 

@@ -1,16 +1,17 @@
-// import type { ModelLoader } from './ModelLoader';
-// import { GltfLoader } from './GltfLoader';
-// import { ObjLoader } from './ObjLoader';
+import type { ModelLoader } from './ModelLoader';
+import { GltfLoader } from './GltfLoader';
+import { ObjLoader } from './ObjLoader';
 
+export * from './config';
 export * from './definitions';
 export * from './GltfLoader';
+export * from './ModelLoader';
 export * from './ObjLoader';
 
 
-// export const AllModelLoaders: ModelLoader[] = [
-//   GltfLoader,
-//   ObjLoader,
-// ];
-
-// @TODO generic model loading function that uses the correct loader
-// based on file path
+export const ModelLoaderManifest: Record<string, ModelLoader> = {
+  // @NOTE Keys MUST be lower case !
+  '.glb': GltfLoader,
+  '.gltf': GltfLoader,
+  '.obj': ObjLoader,
+};

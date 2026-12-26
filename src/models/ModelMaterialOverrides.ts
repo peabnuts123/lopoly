@@ -3,19 +3,13 @@ import { Observable, type StopObservingFn } from "@lopoly/engine/util/Observable
 import { Material } from "@lopoly/engine/materials/Material";
 import { MaterialInstance } from "@lopoly/engine/materials/MaterialInstance";
 
-export type MaterialOverrideType = 'override' | 'replace';
-export interface MaterialOverride {
-  material: Material;
-  type: MaterialOverrideType;
-}
-
 export type ModelMaterialOverridesParent = Map<string, Material> | ModelMaterialOverrides;
 
+type ParentObserverState = {
+  unsubscribe: StopObservingFn | undefined;
+};
+
 export class ModelMaterialOverrides extends Observable {
-  // "Parent" is a another instance of ModelMaterialOverrides or
-  // a map of default materials that this instance will override.
-  /** Function to disconnect from the current parent's observable */
-  private stopObservingParent: StopObservingFn | undefined;
   /**
    * Current parent instance. Parent is either another instance of
    * {@linkcode ModelMaterialOverrides} or a set of default materials
@@ -24,7 +18,7 @@ export class ModelMaterialOverrides extends Observable {
   private _parent: ModelMaterialOverridesParent;
 
   /** Overrides in this layer, keyed by material name. */
-  private readonly overrides: Map<string, MaterialOverride>;
+  private readonly overrides: Map<string, Material>;
   /**
    * Computed material instances, keyed by material name.
    * Each material instance is the result of applying all layers
@@ -32,14 +26,26 @@ export class ModelMaterialOverrides extends Observable {
    */
   private readonly computedMaterialInstances: Map<string, Computed<MaterialInstance>>;
 
+  /**
+   * State regarding the dependency on this instance's parent.
+   */
+  private readonly parentObserverState: ParentObserverState = { unsubscribe: undefined };
+  private static readonly destructor = new FinalizationRegistry<ParentObserverState>((observerState) => {
+    try {
+      observerState.unsubscribe?.();
+    } catch (e) {
+      console.error(`[${ModelMaterialOverrides.name}] (destructor) Error while unsubscribing from parent:`, e);
+    }
+  });
+
   public constructor(parent: ModelMaterialOverridesParent) {
     super();
     this._parent = parent;
-    if (parent instanceof ModelMaterialOverrides) {
-      this.stopObservingParent = parent.onChange(() => this.onParentChange());
-    }
     this.overrides = new Map();
     this.computedMaterialInstances = new Map();
+
+    this.observeParent();
+    ModelMaterialOverrides.destructor.register(this, this.parentObserverState);
   }
 
   /**
@@ -56,10 +62,9 @@ export class ModelMaterialOverrides extends Observable {
    * Set a material override.
    * @param materialName Name of the material to override.
    * @param material Material properties to override.
-   * @param type Whether to replace or override material properties.
    */
-  public setOverride(materialName: string, material: Material, type: MaterialOverrideType): void {
-    this.overrides.set(materialName, { material, type });
+  public setOverride(materialName: string, material: Material): void {
+    this.overrides.set(materialName, material);
     this.reconcileComputedMaterialInstanceDependencies(materialName);
     this.notifyOnChange();
   }
@@ -72,6 +77,27 @@ export class ModelMaterialOverrides extends Observable {
     this.overrides.delete(materialName);
     this.reconcileComputedMaterialInstanceDependencies(materialName);
     this.notifyOnChange();
+  }
+
+  /**
+   * Create a new {@link ModelMaterialOverrides} instance and rewire it into
+   * the hierarchy between this instance and its existing parent.
+   *
+   * Before:
+   * ```
+   * this -> parent
+   * ```
+   *
+   * After:
+   * ```
+   * this -> new instance -> parent
+   * ```
+   * @returns Newly created parent instance.
+   */
+  public insertParentLayer(): ModelMaterialOverrides {
+    const newParent = new ModelMaterialOverrides(this.parent);
+    this.parent = newParent;
+    return newParent;
   }
 
   /**
@@ -94,11 +120,17 @@ export class ModelMaterialOverrides extends Observable {
   private reconcileComputedMaterialInstanceDependencies(materialName: string): void {
     const computedMaterialInstance = this.getComputedMaterialInstance(materialName);
     computedMaterialInstance.removeAllDependencies();
+
+    const defaultMaterial = this.getDefaultMaterial(materialName);
+    if (defaultMaterial) {
+      computedMaterialInstance.addDependency(defaultMaterial);
+    }
+
     const dependencies = this.getAllDependencies();
     for (const dependency of dependencies) {
       const override = dependency.overrides.get(materialName);
       if (override) {
-        computedMaterialInstance.addDependency(override.material);
+        computedMaterialInstance.addDependency(override);
       }
     }
   }
@@ -120,21 +152,22 @@ export class ModelMaterialOverrides extends Observable {
           const dependencies = this.getAllDependencies();
 
           // Apply dependencies
-          self.replaceWith(defaultMaterial!);
+          if (defaultMaterial !== undefined) {
+            self.replaceWith(defaultMaterial);
+          } else {
+            self.resetToDefaults();
+          }
           for (const dependency of dependencies) {
             const override = dependency.overrides.get(materialName);
             if (override !== undefined) {
-              if (override.type === 'replace') {
-                self.replaceWith(override.material);
-              } else {
-                self.overrideWith(override.material);
-              }
+              self.overrideWith(override);
             }
           }
         },
       });
 
       this.computedMaterialInstances.set(materialName, materialInstance);
+      this.reconcileComputedMaterialInstanceDependencies(materialName);
 
       return materialInstance;
     }
@@ -149,6 +182,9 @@ export class ModelMaterialOverrides extends Observable {
     // Default material is at the top, since a ModelMaterialOverrides
     // MUST have a parent, and its parent is either another ModelMaterialOverrides
     // instance or the set of default materials.
+    // @NOTE Default material is not necessarily guaranteed to exist,
+    // since the top level might not have a material with this name
+    // e.g. if the defaults from another model are assigned
     let currentDependency = this.parent;
     while (true) {
       if (currentDependency instanceof ModelMaterialOverrides) {
@@ -181,6 +217,9 @@ export class ModelMaterialOverrides extends Observable {
       }
     }
 
+    // Reverse dependency order so that top level is first
+    dependencies.reverse();
+
     dependencies.push(this);
 
     return dependencies;
@@ -188,18 +227,47 @@ export class ModelMaterialOverrides extends Observable {
 
   public get parent(): ModelMaterialOverridesParent { return this._parent; }
   public set parent(value: ModelMaterialOverridesParent) {
-    // Stop observing old parent
-    if (this.stopObservingParent) {
-      this.stopObservingParent();
-      this.stopObservingParent = undefined;
+    // Validate parent is not a descendant of this node
+    let validationTarget: ModelMaterialOverridesParent | undefined = value;
+    while (validationTarget !== undefined) {
+      if (validationTarget === this) {
+        throw new Error(`Cannot set ${ModelMaterialOverrides.name} parent to a descendent of itself`);
+      }
+
+      if (validationTarget instanceof ModelMaterialOverrides) {
+        validationTarget = validationTarget.parent;
+      } else {
+        validationTarget = undefined;
+      }
     }
+
+    // Stop observing old parent
+    this.parentObserverState.unsubscribe?.();
+    this.parentObserverState.unsubscribe = undefined;
+
     // Assign new parent
     this._parent = value;
+
     // Observe new parent
-    if (value instanceof ModelMaterialOverrides) {
-      this.stopObservingParent = value.onChange(() => this.onParentChange());
-    }
+    this.observeParent();
+
     // Process updated parent dependencies
     this.onParentChange();
+  }
+
+  private observeParent(): void {
+    if (!(this.parent instanceof ModelMaterialOverrides)) return;
+
+    // @NOTE WeakRef allows this instance to be collected by the GC. Without, stored `onChange` hook
+    // prevents collection due to captured `this` instance in closure
+    const weakThis = new WeakRef(this);
+    const stopObservingParent = this.parent.onChange(() => {
+      const self = weakThis.deref();
+      if (self) {
+        self.onParentChange();
+      }
+    });
+
+    this.parentObserverState.unsubscribe = stopObservingParent;
   }
 }

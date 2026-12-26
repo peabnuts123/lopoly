@@ -1,9 +1,8 @@
 
-import  { Vector3, Quaternion, Color4 } from '@lopoly/engine/math';
-import  { AccessorComponentType, MeshPrimitiveMode, type MaterialDefinition, type MeshPrimitiveDefinition, type ModelPartDefinition } from '@lopoly/engine/loaders/definitions';
-import  { AxisAlignedBoundingBox } from '@lopoly/engine/collision';
-
-
+import { Vector3, Quaternion, Color4 } from '@lopoly/engine/math';
+import { AccessorComponentType, MeshPrimitiveMode, type MaterialDefinition, type MeshPrimitiveDefinition, type ModelPartDefinition } from '@lopoly/engine/loaders/definitions';
+import { AxisAlignedBoundingBox } from '@lopoly/engine/collision';
+import { DefaultMaterialDefinition } from '@lopoly/engine/loaders/config';
 
 export function createMockModelPartDefinition({
   name,
@@ -240,5 +239,6 @@ export function createCubeMeshPrimitiveDefinition(options: Partial<CreateCubeMes
         20, 21, 22, /**/ 22, 23, 20, // Bottom face
       ]),
     },
+    material: DefaultMaterialDefinition,
   };
 }

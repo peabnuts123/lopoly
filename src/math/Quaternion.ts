@@ -1,4 +1,4 @@
-import  { Observable } from "@lopoly/engine/util/Observable";
+import { Observable } from "@lopoly/engine/util/Observable";
 
 import { DegreesToRadians } from "./util";
 import { Vector3, type Vector3Like } from "./Vector3";
@@ -8,7 +8,7 @@ export interface IReadOnlyQuaternion {
   toEuler(): EulerVector3;
   multiply(q: IReadOnlyQuaternion): IReadOnlyQuaternion;
   rotateVectorInPlace(vector: Vector3): Vector3;
-  rotateVector(vector: Vector3): Vector3;
+  rotateVector(vector: Vector3Like): Vector3;
   slerp(right: IReadOnlyQuaternion, t: number): IReadOnlyQuaternion;
   invert(): IReadOnlyQuaternion;
   normalize(): IReadOnlyQuaternion;
@@ -337,6 +337,7 @@ export class Quaternion extends Observable implements IReadOnlyQuaternion {
     Quaternion.tmp_fromLookDirectionSelf_up ??= Vector3.zero();
     Quaternion.tmp_fromLookDirectionSelf_right ??= Vector3.zero();
 
+    // @TODO Document why we're assigning `forward` to up?
     // Calculate strictly orthogonal basis vectors
     // using reusable static instances
     const right = Quaternion.tmp_fromLookDirectionSelf_right

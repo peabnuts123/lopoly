@@ -57,7 +57,7 @@ export class MeshPrimitiveCache {
    * structural properties (i.e. which features are enabled), rather than by reference or the
    * value of its properties. This ensures that {@linkcode MeshPrimitive} instances are only regenerated
    * when the material's structure changes.
-   * @param materialInstance Material from which to create a key.
+   * @param material Material from which to create a key.
    * @returns A string cache key representing the structural configuration of the resolved material.
    */
   private createMaterialInstanceStructuralKey(material: MaterialInstance): MaterialCacheKey {

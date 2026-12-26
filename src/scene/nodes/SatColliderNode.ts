@@ -146,6 +146,7 @@ export abstract class SATColliderNode extends ColliderNode {
     /**
      * Add a projection axis to the list of all projection axes,
      * ensuring the axis is unique
+     * @param axis
      */
     const addProjectionAxis = (axis: IReadonlyVector3): void => {
       // Ensure axis is not parallel / duplicate

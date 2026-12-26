@@ -35,6 +35,7 @@ import {
   type VertexTextureCoordinateAttributeDefinition,
 } from './definitions';
 import { changeYUpModelDefinitionToZUp } from './util';
+import { DefaultMaterialDefinition } from './config';
 
 const GlbMagic = [0x67, 0x6C, 0x54, 0x46];
 const DEBUG_DRAW_BONES = false;
@@ -247,6 +248,7 @@ export abstract class GltfLoader {
               yMax: positionMaxComponents[1],
               zMax: positionMaxComponents[2],
             }),
+            material: DefaultMaterialDefinition,
           };
 
           const normalAccessor = primitive.getAttribute('NORMAL');
@@ -286,7 +288,11 @@ export abstract class GltfLoader {
 
             // Pull from set of loaded materials after processing is finished
             tidyUpTasks.push(() => {
-              primitiveDefinition.material = materialToDefinitionLookup.get(material);
+              const definition = materialToDefinitionLookup.get(material);
+              if (definition === undefined) {
+                throw new Error(`Unexpected error while loading Gltf model. Material definition was discovered during model loading but was not loaded. This is a bug.`);
+              }
+              primitiveDefinition.material = definition;
             });
           }
 

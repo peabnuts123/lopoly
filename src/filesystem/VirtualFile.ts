@@ -11,7 +11,7 @@ export class VirtualFile {
   }
 
   /**
-   * The contents of this file, as UTF-8 encoded text.
+   * The contents of this file, as UTF-8 decoded text.
    */
   public get textContent(): string {
     return new TextDecoder('utf-8').decode(this.bytes);

@@ -1,5 +1,5 @@
 /* Hide unnecessary bloat */
-.tsd-returns-title, /* "Returns: number" */
+.tsd-returns-title>.tsd-signature-type, /* "Returns: number" */
 .tsd-sources        /* "Implementation of foo.bar" */
 {
     display: none;

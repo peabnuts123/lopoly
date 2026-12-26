@@ -47,8 +47,18 @@ npm install @lopoly/engine
   <title>Game</title>
 </head>
 <body>
-  <canvas id="game" width="640" height="480" style="image-rendering: pixelated">
-  <script src="index.ts"></script>
+  <canvas
+    id="game"
+    tabindex="0"
+    width="640"
+    height="480"
+    style="
+      image-rendering: pixelated;
+      touch-action: none;
+      user-select: none;
+    "
+  ></canvas>
+  <script type="module" src="index.ts"></script>
 </body>
 </html>
 ```
@@ -63,23 +73,22 @@ const canvas = document.getElementById('game') as HTMLCanvasElement;
 const fileSystem = new WebFileSystem();
 const engine = new Engine(canvas, fileSystem);
 
-// Scene + ambient lighting + clear colour
+// Scene + ambient lighting + clear color
 const scene = new Scene(engine);
 scene.lighting.ambientColor = new Color3(0x20, 0x20, 0x20);
-scene.clearColour = new Color3(0x10, 0x20, 0x50);
+scene.clearColor = new Color3(0x10, 0x20, 0x50);
 
 // Lighting - DirectionalLightNode or PointLightNode
 const sun = new DirectionalLightNode(scene, 'sun', { color: Color3.white() });
 sun.rotation.x = -90;
 
 // Camera that points at 0,0,0
-const camera = new CameraNode(scene, 'camera', 70, canvas.width / canvas.height);
+const camera = new CameraNode(scene, 'camera', 70);
 camera.position = new Vector3(1, 1, 1);
 camera.pointAt(Vector3.zero());
 
-// Load + parse 3D model
-const ratModelDefinition = await GltfLoader.loadModel('/models/rat.glb', fileSystem);
-const ratModel = await Model.fromDefinition(engine, ratModelDefinition);
+// Load 3D model
+const ratModel = await Model.load(engine, '/models/rat.glb');
 
 // Display 3D model
 const rat = new ModelNode(scene, 'rat', ratModel);

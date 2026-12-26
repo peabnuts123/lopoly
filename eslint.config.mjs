@@ -4,6 +4,7 @@ import eslint from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
+import jsdoc from 'eslint-plugin-jsdoc';
 
 // Simple constants for configuring rules
 const DISABLED = 'off';
@@ -13,6 +14,7 @@ const ERROR = 'error';
 export default defineConfig(
   eslint.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
+  jsdoc.configs['flat/recommended-typescript'],
   globalIgnores([
     'coverage/**/*',
     'dist/**/*',
@@ -30,6 +32,9 @@ export default defineConfig(
       // Rules that are explicitly disabled
       '@typescript-eslint/no-explicit-any': DISABLED, // Too restrictive, you need `any` in certain situations
       '@typescript-eslint/restrict-template-expressions': DISABLED, // Implicitly calling `toString()` is nice
+      'jsdoc/require-jsdoc': DISABLED,
+      'jsdoc/require-returns': DISABLED,
+      'jsdoc/require-param-description': DISABLED,
 
       // Rules that are explicitly a warning
       '@typescript-eslint/no-unused-vars': [WARNING, {
@@ -37,6 +42,8 @@ export default defineConfig(
         'varsIgnorePattern': '^_',
         'caughtErrorsIgnorePattern': '^_',
       }],
+      'jsdoc/check-tag-names': [WARNING, { "definedTags": ["TODO", "NOTE"] }],
+      'jsdoc/no-undefined-types': WARNING,
 
       // Rules that are explicitly an error
       'eol-last': ERROR,
@@ -53,6 +60,7 @@ export default defineConfig(
     files: ['**/*.js', '**/*.mjs'],
     rules: {
       '@typescript-eslint/explicit-function-return-type': DISABLED,
+      'jsdoc/no-types': DISABLED,
     },
   },
   {

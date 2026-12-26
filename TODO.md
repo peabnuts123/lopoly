@@ -6,12 +6,13 @@
 - [x] ~~load gltf .bin as dependency~~
 <!-- - [ ] ModelNode should be able to have no model (?) - or defer to PolyZone -->
 - [x] ~~Dithering or support for custom shaders~~
+<!-- @TODO let's get this done -->
+- [ ] Reflection blending modes
+  - Especially with new Cubemap "blending mode" property, do the cubemap properties of `Material` et al need to be one interface like `reflection.intensity` etc
 
 ## Milestone: 0.2 - "First job after uni"
   - [ ] Tidy up light attenuation shader code
-  - [ ] Reflection blending modes
-    - Especially with new Cubemap "blending mode" property, do the cubemap properties of `Material` et al need to be one interface like `reflection.intensity` etc
-  - [ ] Update Rat Game to reference npm instead of local alias
+  - [x] ~~Update Rat Game to reference npm instead of local alias~~
   - [ ] Collision handling for concave geometry e.g. levels
   - [ ] Allow camera to look straight down with pointAt()
   - [ ] Rewrite DebugModule
@@ -19,13 +20,11 @@
     - Look at calling [bsky api](https://docs.bsky.app/docs/tutorials/video) to see what is the perfect video format
     - What if encode debug captured video directly to mp4 in-browser
   - [ ] Ability to change scene (high pri??)
-  - [ ] Allow one-shot loading of a model e.g. `Model.fromPath()` or `GltfLoader.totallyLoadFully()` or whatever. We maybe even should just make the ModelDefinition call something odd. Technically `Model.load()` would match other resource APIs
-  - [ ] Is a material with a transparent blending mode but opaque colours depth tested … ? Check the documentation is correct. Could we just blend every pixel, does it need to just be transparent pixels?
-  - [ ] (ALREADY DONE?) Support for touch inputs? how does that work?
+  - [x] ~~Allow one-shot loading of a model e.g. `Model.fromPath()` or `GltfLoader.totallyLoadFully()` or whatever. We maybe even should just make the ModelDefinition call something odd. Technically `Model.load()` would match other resource APIs~~
+  - [ ] Is a material with a transparent blending mode but opaque colors depth tested … ? Check the documentation is correct. Could we just blend every pixel, does it need to just be transparent pixels?
   - [ ] Move InputSystem config (e.g. analog button threshold) into Engine.config
   - [ ] Make `CollisionSystem.MaxCollisionGroups` configurable from engine config
-  - [ ] (~BUG) Creating more lights than max -> destroy initial lights -> new lights don't "come alive"
-    - [ ] Version 1: Throw an error?
+  - [x] ~~(~BUG) Creating more lights than max -> destroy initial lights -> new lights don't "come alive"~~
   - [ ] (ARTIFICIAL PRIORITY - work is small and public-facing) Rename / re-order params in `Matrix4.fromRotationTranslationScaleSelf()`
   - [ ] Docs: Update code references to use `{@linkcode foo}` in favour of backticks. Use regex: /^\s*(/\*\*|\*).*`\w/
   - [ ] Make sure all tmp values are called `tmp_<thing>_<purpose>` and are static where possible
@@ -34,8 +33,7 @@
   - [ ] Update code example in README to have nice imports
 
 ## Milestone: 0.3 - "Squashinembugs"
-  - [ ] Camera should infer its aspect ratio, it shouldn't be a param
-    - [ ] ? Should Engine expose current aspect ratio / listen event?
+  - [x] ~~Camera should infer its aspect ratio, it shouldn't be a param~~
   - [ ] BUG: First frame all the transforms are identity
   - [ ] Callbacks for input devices disconnecting / connecting (what do we care about?)
   - [ ] Trigger type colliders
@@ -51,7 +49,7 @@
   - [ ] Dogfood multiplayer input handling - I'm sure it's not quite right
   - [ ] Still a bunch of stuff @TODO left in GltfLoader
   - [ ] (THINK THIS GOT DONE?) MeshPrimitive geometry: We should be more careful about skin joints/weights being handled separately. For example, if one is set but not the other, the code will not handle it correctly. We should maybe collapse these types into a single type that's either set or not.
-  - [ ] Generate missing normals in the model loaders OR keep it in the mesh primitive geometry (?)
+  - [x] ~~Generate missing normals in the model loaders OR keep it in the mesh primitive geometry (?)~~
   - [ ] BUG: Ensure min is always less than max in AABB
   - [ ] Make example scenes use a more recommended architecture instead of being so hacky
 
@@ -73,7 +71,6 @@ These items are roughly in priority order.
     - Anti-aliasing
     - Texture filtering
   - Make `@lopoly/create` for `npm create` ease of standing up new projects
-  - Alpha channel in vertex colors
   - Animated textures
   - Custom mappings for non-standard controllers
   - Custom shaders
@@ -93,15 +90,23 @@ These items are roughly in priority order.
   - Use Computed to cache `BoxColliderNode.getVerticesWorldSpace()`
   - Use Computed to cache `CameraNode.projectionMatrix`
   - Remove or promote `Computed.debug_name`
-  - Think about gamma vs linear colour encoding (e.g. doing maths with Color3 vs displaying Color3)
+  - Think about gamma vs linear color encoding (e.g. doing maths with Color3 vs displaying Color3)
+  - Ability to load ModelDefinition + with automatic file extension lookup for ModelLoader
 
 ## Not yet categorised
-- ModelNode's creation of a model "instance" (basically a clone) is a bit whack.
-  - For example, `nodeA.model === nodeB.model` will return false
-  - We should consider introducing a concept called "ModelInstance" and/or preserving the reference to the original param (it currently is discarded)
+- BUG: Setting scene ambient light to Color.white() isn't fullbright.
+- Blending modes - shouldn't they really apply to ALL geometry?
+  - Transparency is based on blending mode
+  - Alpha only really used by AlphaBlend or AlphaClip
+  - I guess the original intent was that parts of the texture could be drawn blended
+- Material overrides: do we need to add `"default"` alongside `"unset"` to mean "the default as specified on the asset"?
+- BUG: `x` and `y` pointer state isn't populated until `pointermove` meaning calling `getPointer()` after `wasButtonPressed()` can return empty coordinates (if the pointer doesn't move)
+- BUG: Can tap (and click?) in between frames and drop the input entirely - touches should latch to at least 1 frame
+- BUG: Not handling `pointercancel` - should probably be handled similarly to `pointerup`
+- BUG: `xDelta` and `yDelta` not necessarily 0 when `x`/`y` are `undefined`
+- RayCast has no way of intersecting a ConvexMeshCollider. It should have a function that takes `ColliderNode` !
 
 ### Feedback from PolyZone integration
 - Add `tabIndex` to canvas - it is a prerequisite for input working
-- Does LoPoly need to emit "esm" compatible JS with extensions in the imports?
 - Should the LoPoly userland script loop happen after the native loop or before? e.g. PolyZone calls `pointAt()` => cameras have already updated, won't point until next frame.
 - Validate params for javascript callers
