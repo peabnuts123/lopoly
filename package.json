@@ -29,7 +29,7 @@
     "publish:validate-version": "tsx scripts/validate-version.ts",
     "predocs": "npm run build",
     "docs": "typedoc",
-    "docs:watch": "nodemon --ext '*' --watch src --watch typedoc.config.mjs --watch typedoc.css --exec 'npm run docs --ignore-scripts'",
+    "docs:watch": "nodemon --ext '*' --watch documentation --watch src --watch typedoc.config.mjs --watch typedoc.css --exec 'npm run docs --ignore-scripts'",
     "docs:serve": "http-server docs -p 8080",
     "test": "vitest run",
     "test:watch": "npm run test -- --watch",

@@ -427,7 +427,7 @@ export abstract class Game {
 
       // @TODO Probably should be its own feature (not dependent on Animation flag)
       if (Flags.LowLevelApiDemoEnabled) {
-        const originalHatVertexPositions = primitiveGeometries.map((primitive) => primitive.vertexPositions.map(x => x.clone()));
+        const originalVertexPositions = primitiveGeometries.map((primitive) => primitive.vertexPositions.map(x => x.clone()));
         const tmp_vector = Vector3.zero();
         const LowLevelMutationFlags = {
           ...{
@@ -454,15 +454,15 @@ export abstract class Game {
               /* Positions */
               if (LowLevelMutationFlags.vertexPositions) {
                 for (let vertexIndex = 0; vertexIndex < geometry.vertexPositions.length; vertexIndex++) {
-                  const hatVertex = geometry.vertexPositions[vertexIndex];
-                  const p = hatVertex.x + hatVertex.y + hatVertex.z;
-                  const originalPosition = originalHatVertexPositions[i][vertexIndex];
+                  const vertex = geometry.vertexPositions[vertexIndex];
+                  const p = vertex.x + vertex.y + vertex.z;
+                  const originalPosition = originalVertexPositions[i][vertexIndex];
                   tmp_vector.setValue(
                     sin(time * 6 + (p * 3), 10, 0.7, 1.0),
                     cos(time * 6 + (p * 3), 10, 0.7, 1.0),
                     sin(0.2 + time * 6 + (p * 3), 10, 0.95, 1.0),
                   );
-                  hatVertex
+                  vertex
                     .setValue(originalPosition)
                     .scaleSelf(tmp_vector);
                 }

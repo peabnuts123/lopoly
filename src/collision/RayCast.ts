@@ -17,15 +17,19 @@ export const RayCastMode = {
 } as const;
 export type RayCastMode = Enum<typeof RayCastMode>;
 
+/** Information about the result of casting a ray against a set of {@link ModelNode}s. */
 export interface RayCastResult {
+  /** {@link ModelNode} that the ray intersected. */
   target: ModelNode;
+  /** Position at which the ray intersected with the target. */
   hitPosition: Vector3;
+  /** Distance from the ray origin the ray intersection occurred. */
   hitDistance: number;
 }
 
 export abstract class RayCast {
   /**
-   * Ray cast against all {@linkcode ModelNode} instances in a scene and return the closest result.
+   * Ray cast against all enabled {@linkcode ModelNode} instances in a scene and return the closest result.
    * @param rayOrigin Origin of the ray being cast.
    * @param rayDirection Direction of the ray being cast. Does not need to be normalized.
    * @param scene Scene to cast against.
@@ -132,7 +136,7 @@ export abstract class RayCast {
    * @param rayOrigin Origin of the ray being cast.
    * @param rayDirection Direction of the ray being cast. Does not need to be normalized.
    * @param aabb {@link AxisAlignedBoundingBox} to cast against.
-   * @returns Intersection point expressed as a scalar of {@link rayDirection}, or `undefined` if no intersection.
+   * @returns Intersection point expressed as a scalar of {@link rayDirection} (plus {@link rayOrigin}), or `undefined` if no intersection.
    */
   public static intersectAABB(rayOrigin: IReadonlyVector3, rayDirection: IReadonlyVector3, aabb: IReadonlyAxisAlignedBoundingBox): number | undefined {
     /* Min */
@@ -184,7 +188,7 @@ export abstract class RayCast {
    * @param rayOrigin Origin of the ray being cast.
    * @param rayDirection Direction of the ray being cast. Does not need to be normalized.
    * @param collider {@link BoxColliderNode} to cast against.
-   * @returns Intersection point expressed as a scalar of {@link rayDirection}, or `undefined` if no intersection.
+   * @returns Intersection point expressed as a scalar of {@link rayDirection} (plus {@link rayOrigin}), or `undefined` if no intersection.
    */
   public static intersectBoxCollider(rayOrigin: IReadonlyVector3, rayDirection: IReadonlyVector3, collider: BoxColliderNode): number | undefined {
     const inverseWorldMatrix = RayCast.tmp_intersectBoxCollider_inverseWorldMatrix.setValue(collider.worldMatrix);
@@ -223,7 +227,7 @@ export abstract class RayCast {
    * @param rayOrigin Origin of the ray being cast.
    * @param rayDirection Direction of the ray being cast. Does not need to be normalized.
    * @param triangle {@linkcode Triangle} to cast against.
-   * @returns Intersection point expressed as a scalar of {@linkcode rayDirection}, or `undefined` if no intersection.
+   * @returns Intersection point expressed as a scalar of {@linkcode rayDirection} (plus {@link rayOrigin}), or `undefined` if no intersection.
    */
   // From: https://en.wikipedia.org/wiki/M%C3%B6ller%E2%80%93Trumbore_intersection_algorithm
   public static intersectTriangle(rayOrigin: IReadonlyVector3, rayDirection: IReadonlyVector3, triangle: Triangle): number | undefined {

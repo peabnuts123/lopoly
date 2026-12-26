@@ -2,16 +2,28 @@ import { canonicalisePath } from "../util";
 import type { IFileSystem } from "./IFileSystem";
 import { VirtualFile } from "./VirtualFile";
 
+/**
+ * {@link IFileSystem} implementation that reads files with `fetch()`.
+ *
+ * Supports a configurable path prefix for e.g. serving assets from a nested path.
+ */
 export class WebFileSystem implements IFileSystem {
-  private fileSystemPrefix: string | undefined;
+  /**
+   * Optional path prefix to prepend to all requested file paths.
+   *
+   * Requests will be formatted as `<prefix>/<path>`.
+   */
+  public prefix: string | undefined;
 
+  /**
+   * @param prefix Optional path prefix to prepend to all requested file paths.
+   */
   public constructor(prefix?: string) {
-    this.fileSystemPrefix = prefix;
+    this.prefix = prefix;
   }
 
   public async readFile(path: string): Promise<VirtualFile> {
     const url = this.getUrlForPath(path);
-    console.log(`[WebFileSystem] (readFile) (url='${url}')`);
     const result = await fetch(url);
     const fileBytes = await result.arrayBuffer();
     return new VirtualFile(
@@ -20,8 +32,8 @@ export class WebFileSystem implements IFileSystem {
   }
 
   private getUrlForPath(path: string): string {
-    if (this.fileSystemPrefix) {
-      return canonicalisePath(this.fileSystemPrefix + '/' + canonicalisePath(path));
+    if (this.prefix) {
+      return canonicalisePath(this.prefix + '/' + canonicalisePath(path));
     } else {
       return path;
     }

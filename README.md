@@ -47,8 +47,18 @@ npm install @lopoly/engine
   <title>Game</title>
 </head>
 <body>
-  <canvas id="game" width="640" height="480" style="image-rendering: pixelated">
-  <script src="index.ts"></script>
+  <canvas
+    id="game"
+    tabindex="0"
+    width="640"
+    height="480"
+    style="
+      image-rendering: pixelated;
+      touch-action: none;
+      user-select: none;
+    "
+  ></canvas>
+  <script type="module" src="index.ts"></script>
 </body>
 </html>
 ```
@@ -77,9 +87,8 @@ const camera = new CameraNode(scene, 'camera', 70);
 camera.position = new Vector3(1, 1, 1);
 camera.pointAt(Vector3.zero());
 
-// Load + parse 3D model
-const ratModelDefinition = await GltfLoader.loadModel('/models/rat.glb', fileSystem);
-const ratModel = await Model.fromDefinition(engine, ratModelDefinition);
+// Load 3D model
+const ratModel = await Model.load(engine, '/models/rat.glb');
 
 // Display 3D model
 const rat = new ModelNode(scene, 'rat', ratModel);

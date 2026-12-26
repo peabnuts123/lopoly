@@ -14,6 +14,13 @@ export type CameraUbo = Ubo<CameraUboPropertyName>;
 export const CameraUboName = 'Camera';
 export const CameraUboIndex = 1;
 
+/**
+ * Camera node that displays the scene.
+ *
+ * The engine will use the most recently created enabled camera for rendering.
+ * Disabling a camera will switch rendering to the next
+ * most-recently created enabled camera. Re-enabling will take control again.
+ */
 export class CameraNode extends SceneNode {
   public fov: number;
   public near: number = 0.1;

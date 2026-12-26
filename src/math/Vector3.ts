@@ -45,7 +45,7 @@ class Vector3InternalBuffer {
 export class Vector3 extends Observable implements IReadonlyVector3 {
   protected internal: Vector3InternalBuffer;
 
-  public constructor(color: Vector3Like);
+  public constructor(vector: Vector3Like);
   public constructor(x: number, y: number, z: number);
   public constructor(xOrVector: number | Vector3Like, maybeY?: number, maybeZ?: number) {
     super();

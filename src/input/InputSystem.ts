@@ -62,8 +62,24 @@ export type MouseInputState = InputState<MouseButtonValue>;
 export type MouseWheelInputState = InputState<MouseWheelDirectionValue>;
 export type GamepadButtonInputState = InputState<GamepadButtonValue>;
 export type GamepadAxisInputState = InputState<GamepadAxisValue, NumberNegativeOneToOne>;
+
+/**
+ * Information about the pointer.
+ */
 export interface PointerState {
+  /**
+   * Horizontal position of the pointer, relative to the left side of the canvas.
+   * Measured in canvas pixel units - NOT literal screen units.
+   *
+   * Will be `undefined` if the current device has no active pointer.
+   */
   x: number | undefined;
+  /**
+   * Vertical position of the pointer, relative to the top side of the canvas.
+   * Measured in canvas pixel units - NOT literal screen units.
+   *
+   * Will be `undefined` if the current device has no active pointer.
+   */
   y: number | undefined;
   xDelta: number;
   yDelta: number;

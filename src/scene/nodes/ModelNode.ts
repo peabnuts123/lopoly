@@ -87,11 +87,27 @@ export class ModelNode extends DrawableSceneNode implements IWireframeDrawable {
     return this.geometry.allTriangles;
   }
 
+  /**
+   * Get the {@link Model} that this {@link ModelNode} references.
+   */
   public getModel(): Model {
     return this._model;
   }
 
+  /**
+   * Change the {@link Model} that this node references.
+   * This will replace {@link modelInstance},
+   * and reset the {@link ModelMaterialOverrides.parent material overrides parent} of this
+   * node (to the new model).
+   *
+   * If this node has no custom {@link animationSource} specified,
+   * the current animation will be stopped, otherwise, the current animation will continue.
+   * @param model Model to set.
+   */
   public setModel(model: Model): void {
+    // @NOTE Update overrides first to ensure thrown error prevents further mutation
+    this.materialOverrides.parent = model.materialOverrides;
+
     // @NOTE Stop animation if animation source is changing
     if (this._animationSourceOverride === undefined) {
       this.stopAnimation();
@@ -100,13 +116,11 @@ export class ModelNode extends DrawableSceneNode implements IWireframeDrawable {
     this._model = model;
     this._modelInstance = model.createInstance();
 
-    this.materialOverrides.parent = this._model.materialOverrides;
     this._geometry = new ModelNodeGeometry({
       modelGeometry: this.modelInstance.geometry,
       worldMatrixComputed: this.worldMatrixComputed,
     });
   }
-
 
   public get animationSource(): Model { return this._animationSourceOverride ?? this._model; }
   public set animationSource(value: Model) {
@@ -114,6 +128,9 @@ export class ModelNode extends DrawableSceneNode implements IWireframeDrawable {
     this._animationSourceOverride = value;
   }
 
+  /**
+   * Instantiated form of the current model.
+   */
   public get modelInstance(): ModelInstance { return this._modelInstance; }
 
   public get geometry(): ModelNodeGeometry { return this._geometry; }

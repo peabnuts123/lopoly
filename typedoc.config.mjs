@@ -4,7 +4,11 @@ import { Comment, ReflectionKind, Converter, JSX } from 'typedoc';
 export default {
   entryPoints: ['src/'],
   entryPointStrategy: "expand",
-  exclude: ["**/*.test.ts", "src/index.ts"],
+  exclude: [
+    "**/*.test.ts",
+    "src/index.ts",
+    "src/loaders/online-3d-viewer.d.ts",
+  ],
   disableSources: true,
   readme: "documentation/index.md",
   projectDocuments: [
@@ -75,7 +79,16 @@ function copyLinkButtonPlugin(application) {
   async function onClickCopy(e) {
     /* eslint-disable */
     const link = e.target.dataset.copyLink;
-    await navigator.clipboard.writeText(link);
+    if (navigator.clipboard === undefined) {
+      if (!window.isSecureContext) {
+        console.error(`Cannot access \`navigator.clipboard\` - this page is not a secure context. Did you mean to view this page on localhost: ${location.href.replace(location.hostname, 'localhost')}`);
+      } else {
+        console.error(`Cannot access \`navigator.clipboard\` - I don't know why (isSecureContext='${window.isSecureContext}')`);
+      }
+      return;
+    } else {
+      await navigator.clipboard.writeText(link);
+    }
     console.log('Copied @link: ' + link);
     /* eslint-enable */
   };

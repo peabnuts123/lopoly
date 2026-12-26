@@ -80,7 +80,16 @@ export type OnUpdateFn = (dt: number, time: number) => void
 
 export interface IEngine {
   loadScene(scene: IScene): void;
+  /**
+   * Begin the game loop. Logs a warning if the game loop is already running.
+   *
+   * Call {@link IEngine.stop} to stop the game loop.
+   * @param onUpdate Update function that is called once per frame.
+   */
   run(onUpdate: OnUpdateFn): void;
+  /**
+   * Stop the game loop. Has no effect if the game loop is not running.
+   */
   stop(): void;
 
   get canvas(): HTMLCanvasElement;
@@ -171,6 +180,12 @@ export class Engine implements IEngine {
     this.fpsLimit = fps;
   }
 
+  /**
+   * Begin the game loop. Logs a warning if the game loop is already running.
+   *
+   * Call {@link Engine.stop} to stop the game loop.
+   * @param onUpdate Update function that is called once per frame.
+   */
   public run(onUpdate?: OnUpdateFn): void {
     if (this.isRunning) {
       console.warn(`[${Engine.name}] (${this.run.name}) Cannot run - engine is already running`);
@@ -284,6 +299,9 @@ export class Engine implements IEngine {
     requestAnimationFrame(tick);
   }
 
+  /**
+   * Stop the game loop. Has no effect if the game loop is not running.
+   */
   public stop(): void {
     this.isRunning = false;
   }

@@ -57,8 +57,8 @@ export abstract class SceneNode {
 
   /**
    * Execute a callback function for each child node of this node.
-   * @param fn The callback function to execute for each child
-   * @param args Args object. See {@link ForEachChildArgs}
+   * @param fn The callback function to execute for each child.
+   * @param args Args object. See {@link ForEachChildArgs}.
    */
   public forEachChild(fn: (child: SceneNode) => void, args?: Partial<ForEachChildArgs>): void {
     const recursive = args?.recursive ?? DefaultForEachChildArgs.recursive;
@@ -78,6 +78,12 @@ export abstract class SceneNode {
     }, false);
   }
 
+  /**
+   * Search child nodes for a particular node, based on a selector function.
+   * @param fn Callback function to execute for each child. Should return `true` for matching nodes.
+   * @param args Args object. See {@link FindChildArgs}.
+   * @returns First node for which {@link fn} returned true, `undefined` otherwise.
+   */
   public findChild(fn: (child: SceneNode) => boolean, args?: Partial<FindChildArgs>): SceneNode | undefined {
     const recursive = args?.recursive ?? DefaultFindChildArgs.recursive;
     const includeDisabled = args?.includeDisabled ?? DefaultFindChildArgs.includeDisabled;
@@ -107,8 +113,11 @@ export abstract class SceneNode {
   }
 
   /**
-   * Called each frame to update this node's state. Override this method in subclasses
+   * Called each frame (if enabled) to update this node's state. Override this method in subclasses
    * to implement per-frame update logic.
+   *
+   * This method is only called if this node and all of its parents are enabled -
+   * disabled nodes are not updated.
    * @param dt - The time elapsed since the last frame, in seconds
    * @param time - Arbitrary number that increases in real time.
    */
@@ -121,6 +130,11 @@ export abstract class SceneNode {
     void time;
   }
 
+  /**
+   * Destroy this node, removing it and its children from the scene.
+   *
+   * This node's {@link SceneNode.parent parent} will be cleared as part of this operation.
+   */
   public destroy(): void {
     // Flag that object has been destroyed to prevent multiple calls
     if (this.isDestroyed) return;
@@ -168,7 +182,20 @@ export abstract class SceneNode {
     }
   }
 
+  /**
+   * This node's "local" enabled state i.e. whether it considers itself
+   * enabled, regardless of ancestors.
+   *
+   * This property cannot be set directly. Use {@link enabled} to control this.
+   */
   public get enabledSelf(): boolean { return this._enabled; }
+
+  /**
+   * Whether this node is enabled in the hierarchy.
+   *
+   * Note that if a parent or ancestor node is disabled, this node will also be disabled,
+   * even if its local {@link enabledSelf} state is `true`.
+   */
   public get enabled(): boolean {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     let node: SceneNode | undefined = this;
