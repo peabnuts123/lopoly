@@ -62,7 +62,7 @@ export abstract class ColliderNode extends DrawableSceneNode {
           });
         }
       }
-    });
+    }, false);
 
     const result = this.__computeMove(vector, {
       iteration: 0,

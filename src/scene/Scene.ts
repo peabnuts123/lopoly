@@ -70,7 +70,7 @@ export class Scene implements IScene {
   public onUpdate(dt: number, time: number): void {
     this.forEachNodeInHierarchy((node) => {
       node.onUpdate(dt, time);
-    });
+    }, false);
   }
 
   public draw(drawQueue: DrawTask[]): void {
@@ -78,7 +78,7 @@ export class Scene implements IScene {
       if (node instanceof DrawableSceneNode) {
         node.draw(this.engine, drawQueue);
       }
-    });
+    }, false);
   }
 
   public registerCamera(camera: CameraNode): void {
@@ -100,7 +100,12 @@ export class Scene implements IScene {
   /** Re-usable args instances to call `forEachChild()` without allocating */
   private readonly tmp_forEachNodeInHierarchyArgs_includeDisabled: ForEachChildArgs = { recursive: true, includeDisabled: true };
   private readonly tmp_forEachNodeInHierarchyArgs_excludeDisabled: ForEachChildArgs = { recursive: true, includeDisabled: false };
-  public forEachNodeInHierarchy(fn: (node: SceneNode) => void, includeDisabled: boolean = false): void {
+  /**
+   * Iterate every node in the scene's hierarchy.
+   * @param fn Callback function, called for each node in the hierarchy.
+   * @param includeDisabled Whether disabled nodes (and their descendants) should be included. Default: true.
+   */
+  public forEachNodeInHierarchy(fn: (node: SceneNode) => void, includeDisabled: boolean = true): void {
     for (const node of this.topLevelNodes) {
       if (node.enabled || includeDisabled) {
         fn(node);

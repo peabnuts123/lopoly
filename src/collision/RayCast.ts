@@ -42,7 +42,7 @@ export abstract class RayCast {
       if (node instanceof ModelNode) {
         sceneModels.push(node);
       }
-    });
+    }, false);
     return RayCast.models(rayOrigin, rayDirection, sceneModels, mode);
   }
 
