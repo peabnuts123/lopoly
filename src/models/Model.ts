@@ -145,7 +145,7 @@ export class Model {
     let loader = options.loader;
     const pathExtension = getFileExtension(path);
     if (loader === undefined) {
-      loader = ModelLoaderManifest[pathExtension];
+      loader = ModelLoaderManifest[pathExtension.toLocaleLowerCase()];
     }
 
     // Validate that loader has been determined

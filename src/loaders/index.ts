@@ -10,6 +10,7 @@ export * from './ObjLoader';
 
 
 export const ModelLoaderManifest: Record<string, ModelLoader> = {
+  // @NOTE Keys MUST be lower case !
   '.glb': GltfLoader,
   '.gltf': GltfLoader,
   '.obj': ObjLoader,
