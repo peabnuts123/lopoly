@@ -5,11 +5,11 @@ import { MaterialInstance } from "@lopoly/engine/materials/MaterialInstance";
 
 export type ModelMaterialOverridesParent = Map<string, Material> | ModelMaterialOverrides;
 
+type ParentObserverState = {
+  unsubscribe: StopObservingFn | undefined;
+};
+
 export class ModelMaterialOverrides extends Observable {
-  // "Parent" is a another instance of ModelMaterialOverrides or
-  // a map of default materials that this instance will override.
-  /** Function to disconnect from the current parent's observable */
-  private stopObservingParent: StopObservingFn | undefined;
   /**
    * Current parent instance. Parent is either another instance of
    * {@linkcode ModelMaterialOverrides} or a set of default materials
@@ -26,14 +26,26 @@ export class ModelMaterialOverrides extends Observable {
    */
   private readonly computedMaterialInstances: Map<string, Computed<MaterialInstance>>;
 
+  /**
+   * State regarding the dependency on this instance's parent.
+   */
+  private readonly parentObserverState: ParentObserverState = { unsubscribe: undefined };
+  private static readonly destructor = new FinalizationRegistry<ParentObserverState>((observerState) => {
+    try {
+      observerState.unsubscribe?.();
+    } catch (e) {
+      console.error(`[${ModelMaterialOverrides.name}] (destructor) Error while unsubscribing from parent:`, e);
+    }
+  });
+
   public constructor(parent: ModelMaterialOverridesParent) {
     super();
     this._parent = parent;
-    if (parent instanceof ModelMaterialOverrides) {
-      this.stopObservingParent = parent.onChange(() => this.onParentChange());
-    }
     this.overrides = new Map();
     this.computedMaterialInstances = new Map();
+
+    this.observeParent();
+    ModelMaterialOverrides.destructor.register(this, this.parentObserverState);
   }
 
   /**
@@ -213,8 +225,6 @@ export class ModelMaterialOverrides extends Observable {
     return dependencies;
   }
 
-  // @NOTE parent can't be cleared … dangling references can't be cleaned up
-  // Might need to use weak references like Computed
   public get parent(): ModelMaterialOverridesParent { return this._parent; }
   public set parent(value: ModelMaterialOverridesParent) {
     // Validate parent is not a descendant of this node
@@ -232,17 +242,32 @@ export class ModelMaterialOverrides extends Observable {
     }
 
     // Stop observing old parent
-    if (this.stopObservingParent) {
-      this.stopObservingParent();
-      this.stopObservingParent = undefined;
-    }
+    this.parentObserverState.unsubscribe?.();
+    this.parentObserverState.unsubscribe = undefined;
+
     // Assign new parent
     this._parent = value;
+
     // Observe new parent
-    if (value instanceof ModelMaterialOverrides) {
-      this.stopObservingParent = value.onChange(() => this.onParentChange());
-    }
+    this.observeParent();
+
     // Process updated parent dependencies
     this.onParentChange();
+  }
+
+  private observeParent(): void {
+    if (!(this.parent instanceof ModelMaterialOverrides)) return;
+
+    // @NOTE WeakRef allows this instance to be collected by the GC. Without, stored `onChange` hook
+    // prevents collection due to captured `this` instance in closure
+    const weakThis = new WeakRef(this);
+    const stopObservingParent = this.parent.onChange(() => {
+      const self = weakThis.deref();
+      if (self) {
+        self.onParentChange();
+      }
+    });
+
+    this.parentObserverState.unsubscribe = stopObservingParent;
   }
 }

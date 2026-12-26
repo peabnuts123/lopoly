@@ -5,83 +5,7 @@ import { MaterialDefaults } from '@lopoly/engine/materials/MaterialInstance';
 
 import { ModelMaterialOverrides } from './ModelMaterialOverrides';
 import { Color4 } from '../math';
-
-/*
-- "Default value" is the model's default material value; "empty value" is the engine default value
-- Tests that change state should read the computed result before and after the change
-- Tests that change parent should also check an existing child's computed result
-
-  @TODO Test backlog
-  - Default materials parent (describe block)
-    - No override returns default value
-    - With an override returns overridden value
-    - With "unset" override returns empty value
-    - With undefined override returns default value
-    - Removing an override with value "unset" changes the computed result to default value
-    - Removing an override with a value changes the computed result to default value
-    - Removing an override with value undefined maintains the default value
-    - Changing parent to another set of default materials changes the computed result to the new default value
-    - `Changing parent to another ${ModelMaterialOverrides.name} instance changes the computed result to inherit new overrides correctly`
-    - Changing parent from a defined default value to undefined changes the computed result to empty value
-  - Override layer parent (describe block)
-    - No override when parent has a defined value returns inherited value
-    - No override when parent has value "unset" returns empty value
-    - No override when parent has value undefined returns default value
-    - With an override when parent has a defined override returns the local override
-    - With "unset" override when parent has a defined override returns empty value
-    - With undefined override when parent has a defined override returns the inherited value
-    - With an override when parent has override "unset" returns the local override
-    - With "unset" override when parent has override "unset" returns empty value
-    - With undefined override when parent has override "unset" returns empty value
-    - With an override when parent has undefined override returns the local override
-    - With "unset" override when parent has undefined override returns empty value
-    - With undefined override when parent has undefined override returns the default value
-    - Removing an override with value "unset" and defined parent override changes the computed result to inherited value
-    - Removing an override with a value and defined parent override changes the computed result to inherited value
-    - Removing an override with value undefined and defined parent override maintains the inherited value
-    - Removing an override with value "unset" and parent override "unset" maintains empty value
-    - Removing an override with a value and parent override "unset" changes the computed result to empty value
-    - Removing an override with value undefined and parent override "unset" maintains empty value
-    - Removing an override with value "unset" and undefined parent override changes the computed result to the default value
-    - Removing an override with a value and undefined parent override changes the computed result to the default value
-    - Removing an override with value undefined and undefined parent override maintains the default value
-    - Changing parent to a set of default materials changes the computed result to inherit those values instead
-    - `Changing parent to another ${ModelMaterialOverrides.name} instance changes the computed result to inherit new overrides correctly`
-    - Changing parent maintains local overrides
-  - Changing overrides (describe block)
-    - Adding an override after reading the computed result changes the computed result to the overridden value
-    - Replacing an override material changes the computed result to the new overridden value
-    - Changing a local override property from a defined value to another defined value changes the computed result to the new overridden value
-    - Changing a local override property from a defined value to "unset" changes the computed result to empty value
-    - Changing a local override property from a defined value to undefined changes the computed result to inherited value
-    - Changing a local override property from "unset" to a defined value changes the computed result to the overridden value
-    - Changing a local override property from "unset" to undefined changes the computed result to inherited value
-    - Changing a local override property from undefined to a defined value changes the computed result to the overridden value
-    - Changing a local override property from undefined to "unset" changes the computed result to empty value
-    - Changing an inherited override property from a defined value to another defined value changes the computed result to the new inherited value
-    - Changing an inherited override property from a defined value to "unset" changes the computed result to empty value
-    - Changing an inherited override property from a defined value to undefined changes the computed result to default value
-    - Changing a default material property changes the computed result for an inherited property
-    - Changing a default material property maintains a local override for that property
-  - Multiple override layers (describe block)
-    - No local override when parent and grandparent have different defined overrides returns the parent's overridden value
-    - With a defined override after an intermediate "unset" override returns the later overridden value
-    - Adding an ancestor override changes an existing descendant's computed result to the inherited value
-    - Changing an ancestor override material changes an existing descendant's computed result to the new inherited value
-    - Removing an ancestor override changes an existing descendant's computed result to the value inherited from the remaining layers
-  - Independent computed results (describe block)
-    - Changing a child's override maintains the parent's and a sibling's computed results
-    - Changing a shared parent's override changes both children's inherited values
-    - Changing a shared parent's override maintains a child's local override while changing a sibling's inherited value
-    - Changing an override for one material name maintains the computed result for another material name
-    - Changing one local override property maintains the inherited values for other properties
-  - Parent validation and missing defaults (describe block, proposed behaviour)
-    - Changing parent to itself throws an error
-    - Changing parent to a descendant throws an error
-    - No default material for the requested name returns empty values
-    - With an override and no default material for the requested name returns overridden values and empty values for properties whose overrides are undefined
-    - Changing parent to one without the requested default material changes previously inherited values to empty values while maintaining local overrides
-*/
+import { forceGCAndWaitForCondition } from '@test/util/gc';
 
 describe(ModelMaterialOverrides.name, () => {
   describe("Default materials parent", () => {
@@ -1369,7 +1293,7 @@ describe(ModelMaterialOverrides.name, () => {
     });
   });
 
-  describe("Parent validation and missing defaults", () => {
+  describe("Parenting", () => {
     test("Changing parent to itself throws an error", () => {
       // Setup
       const materialName = 'body';
@@ -1402,6 +1326,40 @@ describe(ModelMaterialOverrides.name, () => {
       expect(testFunc).toThrow();
     });
 
+    test("Replacing the parent immediately removes the old parent listener", () => {
+      // Setup
+      const oldParent = new ModelMaterialOverrides(createDefaults({}));
+      const newParent = new ModelMaterialOverrides(createDefaults({}));
+      const child = new ModelMaterialOverrides(oldParent);
+      const initialListenerCount = oldParent['onChangeHooks'].length;
+
+      // Test
+      child.parent = newParent;
+      const updatedListenerCount = oldParent['onChangeHooks'].length;
+
+      // Assert
+      expect(initialListenerCount).toBe(1);
+      expect(updatedListenerCount).toBe(0);
+    });
+
+    test("Replacing the parent with a defaults map immediately removes the old parent listener", () => {
+      // Setup
+      const parent = new ModelMaterialOverrides(createDefaults({}));
+      const child = new ModelMaterialOverrides(parent);
+      const defaults = createDefaults({});
+      const initialListenerCount = parent['onChangeHooks'].length;
+
+      // Test
+      child.parent = defaults;
+      const updatedListenerCount = parent['onChangeHooks'].length;
+
+      // Assert
+      expect(initialListenerCount).toBe(1);
+      expect(updatedListenerCount).toBe(0);
+    });
+  });
+
+  describe("Default materials", () => {
     test("No default material for the requested name returns empty values", () => {
       // Setup
       const materialName = 'body';
@@ -1472,7 +1430,96 @@ describe(ModelMaterialOverrides.name, () => {
       expect(updatedChildReflectionIntensity).toBe(overrideMaterial.reflectionIntensity);
     });
   });
+
+  describe("Lifetime", () => {
+    test("An unused child can be collected after computing a material result", async () => {
+      // Setup
+      const defaultMaterial = new Material({ reflectionIntensity: 0.2 });
+      const overrideMaterial = new Material({ reflectionIntensity: 0.8 });
+      const defaults = createDefaults({ body: defaultMaterial });
+      const parent = new ModelMaterialOverrides(defaults);
+      let childWasCollected = false;
+      const registry = new FinalizationRegistry(() => {
+        childWasCollected = true;
+      });
+
+      (() => {
+        const child = new ModelMaterialOverrides(parent);
+        child.setOverride('body', overrideMaterial);
+        child.getResult('body');
+        registry.register(child, 'child');
+      })();
+
+      // Test
+      await forceGCAndWaitForCondition(() => childWasCollected);
+
+      // Assert
+      // Referencing the parent here keeps it alive throughout the collection wait.
+      expect(parent.parent).toBe(defaults);
+      expect(childWasCollected).toBe(true);
+    });
+
+    test("Collecting an unused child removes its parent listener", async () => {
+      // Setup
+      const parent = new ModelMaterialOverrides(createDefaults({}));
+      (() => {
+        new ModelMaterialOverrides(parent);
+      })();
+      const initialListenerCount = parent['onChangeHooks'].length;
+
+      // Test
+      await forceGCAndWaitForCondition(() => parent['onChangeHooks'].length === 0);
+      const updatedListenerCount = parent['onChangeHooks'].length;
+
+      // Assert
+      expect(initialListenerCount).toBe(1);
+      expect(updatedListenerCount).toBe(0);
+    });
+
+    test("Collecting a reparented child removes its current parent listener", async () => {
+      // Setup
+      const oldParent = new ModelMaterialOverrides(createDefaults({}));
+      const newParent = new ModelMaterialOverrides(createDefaults({}));
+      (() => {
+        const child = new ModelMaterialOverrides(oldParent);
+        child.parent = newParent;
+      })();
+      const initialListenerCount = newParent['onChangeHooks'].length;
+
+      // Test
+      await forceGCAndWaitForCondition(() => newParent['onChangeHooks'].length === 0);
+      const updatedListenerCount = newParent['onChangeHooks'].length;
+
+      // Assert
+      expect(initialListenerCount).toBe(1);
+      expect(updatedListenerCount).toBe(0);
+    });
+
+    test("Replacing the parent allows the former parent to be collected", async () => {
+      // Setup
+      const newParent = new ModelMaterialOverrides(createDefaults({}));
+      let oldParentWasCollected = false;
+      const registry = new FinalizationRegistry(() => {
+        oldParentWasCollected = true;
+      });
+      const child = (() => {
+        const oldParent = new ModelMaterialOverrides(createDefaults({}));
+        registry.register(oldParent, 'old parent');
+        return new ModelMaterialOverrides(oldParent);
+      })();
+
+      // Test
+      child.parent = newParent;
+      await forceGCAndWaitForCondition(() => oldParentWasCollected);
+
+      // Assert
+      // Referencing the child here keeps it alive throughout the collection wait.
+      expect(child.parent).toBe(newParent);
+      expect(oldParentWasCollected).toBe(true);
+    });
+  });
 });
+
 
 function createDefaults(materials: Record<string, Material>): Map<string, Material> {
   return new Map(Object.entries(materials));
